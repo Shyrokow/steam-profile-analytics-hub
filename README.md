@@ -31,7 +31,14 @@ site/
 │   │       ├── jobs/         # Фоновый Cron (marketPricesCron.ts)
 │   │       └── server.ts     # Точка входа Fastify
 │   │   └── tests/            # Автотесты Vitest + локальные HTML-фикстуры
-│   └── web/                  # @steam-hub/web — Vite 6 + Vanilla TypeScript
+│   └── web/                  # @steam-hub/web — Vite 6 + Vanilla TypeScript + IndexedDB
+│       └── src/
+│           ├── api/          # hubClient.ts (POST /api/apps/batch + все маршруты)
+│           ├── storage/      # idbCache.ts (idb-keyval с TTL и автоочисткой)
+│           ├── store/        # appStore.ts (типизированный стор вместо window.SteamHub)
+│           ├── styles/       # main.css и crt.css
+│           ├── ui/           # modal.ts
+│           └── views/        # Интерфейс ViewModule и 8 аналитических модулей
 └── docs/
     └── CHANGELOG.md          # Поэтапный журнал разработки
 ```
@@ -131,5 +138,6 @@ pnpm dev:web
 - [x] **Этап 2:** Схема PostgreSQL (6 таблиц), миграция Prisma, репозитории `appRepo` и `profileRepo`, лимиты Steam API
 - [x] **Этап 3:** Модульный бэкенд (Redis, Circuit Breaker, квота Steam, `httpClient`, парсеры, клиенты, сервисы, 14 маршрутов)
 - [x] **Этап 4:** Фоновый Cron обновления цен скинов и курсов валют + автотесты Vitest (12 тестов)
-- [ ] **Этап 5:** Миграция фронтенда (`core.js` и 8 модулей `views/*`) на Vite + TypeScript + IndexedDB
+- [x] **Этап 5А:** Миграция ядра фронтенда (`core.js` → `appStore.ts`, `idbCache.ts`, `hubClient.ts`, `main.css` + `crt.css`) на Vite + TypeScript + IndexedDB
+- [ ] **Этап 5Б:** Перенос 8 аналитических модулей (`views/*`) в `apps/web/src/views/` с раздельными CSS
 - [ ] **Этап 6:** Production Dockerfile, GitHub Actions CI/CD, деплой и новые фичи (лидерборд, сравнение профилей)

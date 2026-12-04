@@ -1,0 +1,99 @@
+/* ==================== CRT PHOSPHOR DOSSIER THEME ("ПРОЕКТ // CRT") ==================== */
+body.theme-crt {
+  --bg-deep: #101512;
+  --bg-panel: #121A15;
+  --bg-card: #131C16;
+  --border: #6DF5A4;
+  --text-main: #9EFFC4;
+  --text-sub: #67B889;
+  --text-dim: #3F7D59;
+  --accent: #80FFB2;
+  --accent2: #6DF5A4;
+  --track: #0C1410;
+  --glow: rgba(109, 245, 164, 0.34);
+  background: #101512 !important;
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(109, 245, 164, 0.09), transparent 62%),
+    radial-gradient(circle at 18% 85%, rgba(109, 245, 164, 0.05), transparent 48%) !important;
+  font-family: 'Consolas', 'Courier New', 'Lucida Console', monospace !important;
+  letter-spacing: 0.35px;
+}
+
+body.theme-crt::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9998;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.46) 100%);
+}
+body.theme-crt::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9997; opacity: 0.13;
+  background-image: radial-gradient(#C8FFE0 1px, transparent 1px), radial-gradient(#9EFFC4 0.8px, transparent 0.8px);
+  background-size: 97px 83px, 143px 127px; background-position: 12px 19px, 53px 67px;
+}
+
+body.theme-crt .hub-header,
+body.theme-crt .hub-status,
+body.theme-crt .welcome-panel,
+body.theme-crt .placeholder-card,
+body.theme-crt .modal-card {
+  background: rgba(16, 23, 18, 0.94) !important;
+  border-color: #6DF5A4 !important;
+  box-shadow: 0 0 22px rgba(109, 245, 164, 0.22), inset 0 0 16px rgba(109, 245, 164, 0.06);
+}
+body.theme-crt .wf-card,
+body.theme-crt .pg-item,
+body.theme-crt .m-st,
+body.theme-crt .tlm-item {
+  background: #131C16 !important;
+  border-color: #4DBB7A !important;
+}
+body.theme-crt .hub-input {
+  background: #0D1410; border-color: #4DBB7A; color: #9EFFC4;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+body.theme-crt .hub-btn {
+  background: #101813; border-color: #4DBB7A; color: #9EFFC4;
+  font-family: 'Consolas', 'Courier New', monospace;
+}
+body.theme-crt .hub-btn-primary,
+body.theme-crt .hub-btn-theme {
+  background: rgba(109, 245, 164, 0.22) !important;
+  border-color: #9EFFC4 !important;
+  color: #E8FFF1 !important;
+  box-shadow: 0 0 14px rgba(109, 245, 164, 0.40);
+}
+body.theme-crt .hub-nav-trigger {
+  background: #101813 !important;
+  border-color: #6DF5A4 !important;
+  color: #9EFFC4 !important;
+  box-shadow: 0 0 12px rgba(109, 245, 164, 0.25) !important;
+  font-family: 'Consolas', monospace;
+}
+body.theme-crt .hub-nav-menu {
+  background: rgba(12, 19, 15, 0.98) !important;
+  border-color: #6DF5A4 !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(109, 245, 164, 0.25) !important;
+}
+body.theme-crt .hub-menu-item { color: #9EFFC4 !important; font-family: 'Consolas', monospace; }
+body.theme-crt .hub-menu-item:hover { background: rgba(109, 245, 164, 0.14) !important; border-color: #4DBB7A !important; }
+body.theme-crt .hub-menu-item.active {
+  background: rgba(109, 245, 164, 0.24) !important;
+  border-color: #9EFFC4 !important;
+  color: #E8FFF1 !important;
+}
+body.theme-crt .hub-mi-sub { color: #66B888 !important; }
+body.theme-crt .hub-mi-check { color: #9EFFC4 !important; }
+
+body.theme-crt .welcome-panel h1,
+body.theme-crt .hub-title {
+  background: none !important;
+  -webkit-text-fill-color: #A8FFC9 !important;
+  color: #A8FFC9 !important;
+  text-shadow: 0 0 8px rgba(109, 245, 164, 0.55);
+}
+body.theme-crt .m-tag { background: #16261C; border: 1px solid #4DBB7A; color: #9EFFC4; }
+body.theme-crt .m-btn-st { background: #1D3B29 !important; border: 1.5px solid #9EFFC4; color: #E8FFF1; }
+body.theme-crt .m-btn-db { background: #101813 !important; border: 1.4px solid #4DBB7A; color: #9EFFC4; }
+body.theme-crt img {
+  filter: grayscale(100%) contrast(1.25) brightness(0.92) sepia(100%) hue-rotate(84deg) saturate(290%) !important;
+}

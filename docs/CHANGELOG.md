@@ -60,3 +60,14 @@
   * `reviewCleaner.test.ts` (4 теста);
   * `circuitBreaker.test.ts` (3 теста — проверка OPEN после 429 и минутного лимита Steam API).
 * Проверка: `pnpm test` (`12/12 passed` за 1.66 с), `pnpm build`, `pnpm typecheck`.
+* Коммит `574a196` отправлен в GitHub.
+
+---
+
+## Этап 5А — Ядро фронтенда на Vite + TypeScript + IndexedDB
+* Установлена библиотека `idb-keyval` в `apps/web`.
+* Создан модуль `apps/web/src/storage/idbCache.ts` (хранение в IndexedDB с TTL и автоматической очисткой просроченных записей при старте).
+* Создан типизированный API-клиент `apps/web/src/api/hubClient.ts` с использованием пакетного `POST /api/apps/batch` (1 запрос вместо 60).
+* Создан типизированный стор `apps/web/src/store/appStore.ts` (полный отказ от глобального `window.SteamHub`, подписки `subscribeStore`, отмена устаревших сессий `loadSessionId`).
+* Определён строгий интерфейс `ViewModule` (`apps/web/src/views/types.ts`), перенесена универсальная модалка (`apps/web/src/ui/modal.ts`), оболочка `apps/web/index.html`, стили `main.css` и отдельный файл CRT-темы `crt.css`.
+* Проверка: `pnpm build` (Vite собрал бандлы с хэшами cache-busting за 156 мс), `pnpm typecheck` (0 ошибок), `pnpm test` (`12/12 passed`).

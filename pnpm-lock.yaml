@@ -240,6 +240,9 @@ importers:
       '@steam-hub/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      idb-keyval:
+        specifier: ^6.3.0
+        version: 6.3.0
     devDependencies:
       vite:
         specifier: ^6.2.6
@@ -1000,6 +1003,9 @@ packages:
   giget@2.0.0:
     resolution: {integrity: sha512-L5bGsVkxJbJgdnwyuheIunkGatUF/zssUoxxjACCseZYAVbaqdh9Tsmmlkl8vYan09H7sbvKt4pS8GqKLBrEzA==}
     hasBin: true
+
+  idb-keyval@6.3.0:
+    resolution: {integrity: sha512-um+2dgAWmYsu615EXpWVwSmapJhON0G43t3Ka/EVaohzPQXSMqKEqeDK/oIW3Ow+BXaF2PvSc+oBTFp793A5Ow==}
 
   ioredis@6.1.1:
     resolution: {integrity: sha512-aLLXoW/hhTysX3B2DFhVRZSaJ2J58xWDh7Z96Eyvph8sYQI7TBTzQ2emR7dqdHO+2+JpfVJut5zaXHYFJQRhVQ==}
@@ -1962,6 +1968,8 @@ snapshots:
       node-fetch-native: 1.6.7
       nypm: 0.6.12
       pathe: 2.0.3
+
+  idb-keyval@6.3.0: {}
 
   ioredis@6.1.1:
     dependencies:

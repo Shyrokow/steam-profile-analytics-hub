@@ -1,12 +1,145 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Steam Profile Analytics Hub v2</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steam Profile Analytics Hub</title>
+</head>
+<body class="theme-crt">
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-brand">
+        <div id="hubAvatar" class="hub-avatar" title="Профиль Steam">S</div>
+        <div class="hub-brand-text">
+          <div class="hub-eyebrow">STEAM HUB // v2 ONLINE</div>
+          <div id="hubTitle" class="hub-title">Steam Analytics</div>
+        </div>
+      </div>
+
+      <form id="profileForm" class="hub-search-form" autocomplete="off">
+        <input
+          id="steamInput"
+          type="text"
+          class="hub-input"
+          placeholder="SteamID64, ник или ссылка на профиль..."
+          aria-label="SteamID64 или ссылка на профиль"
+        >
+        <button type="submit" id="btnLoadProfile" class="hub-btn hub-btn-primary">Загрузить</button>
+      </form>
+
+      <nav id="hubNavDropdown" class="hub-nav-dropdown" aria-label="Разделы">
+        <button type="button" id="hubNavTrigger" class="hub-nav-trigger" aria-haspopup="true" aria-expanded="false">
+          <span id="hubNavLabel">📊 Инфографика</span>
+          <span class="hub-nav-caret">▼</span>
+        </button>
+        <div id="hubNavMenu" class="hub-nav-menu" role="menu">
+          <button type="button" class="hub-menu-item hub-tab active" data-tab="infographic" data-label="📊 Инфографика" role="menuitem">
+            <span class="hub-mi-ico">📊</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Инфографика</span>
+              <span class="hub-mi-sub">3D-планета жанров, спектр и графики</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="periodic" data-label="⚗️ Таблица" role="menuitem">
+            <span class="hub-mi-ico">⚗️</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Таблица Менделеева</span>
+              <span class="hub-mi-sub">Игры как элементы + 3D-атом</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="tierlist" data-label="🏆 Тир-лист" role="menuitem">
+            <span class="hub-mi-ico">🏆</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Тир-лист S → F</span>
+              <span class="hub-mi-sub">Ранжирование и Drag &amp; Drop</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="quiz" data-label="🎲 Квиз" role="menuitem">
+            <span class="hub-mi-ico">🎲</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Квиз по профилю</span>
+              <span class="hub-mi-sub">Вопросы по отзывам, кадрам и тегам</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="calendar" data-label="📅 Календарь" role="menuitem">
+            <span class="hub-mi-ico">📅</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Календарь истории</span>
+              <span class="hub-mi-sub">Тепловая карта по годам и ачивкам</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="global" data-label="🌍 Рейтинг" role="menuitem">
+            <span class="hub-mi-ico">🌍</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Мировой рейтинг</span>
+              <span class="hub-mi-sub">Перцентиль по часам и достижениям</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="inventory" data-label="🎒 Инвентарь" role="menuitem">
+            <span class="hub-mi-ico">🎒</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Инвентарь и стоимость</span>
+              <span class="hub-mi-sub">Полная цена аккаунта и скинов (₴)</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="recommend" data-label="🎯 Рекомендации" role="menuitem">
+            <span class="hub-mi-ico">🎯</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Умные рекомендации</span>
+              <span class="hub-mi-sub">Подбор новых игр по тегам и студиям</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="hub-actions">
+        <button type="button" id="btnShareLink" class="hub-btn hidden" title="Скопировать ссылку на профиль">🔗</button>
+        <button type="button" id="btnThemeToggle" class="hub-btn hub-btn-theme" title="Переключить стиль">🎨 Стандарт</button>
+      </div>
+    </header>
+
+    <div id="statusBar" class="hub-status hidden">
+      <span id="statusText" class="status-text">Загрузка...</span>
+      <div class="status-track"><div id="statusFill" class="status-fill"></div></div>
+    </div>
+
+    <div id="errorBanner" class="hub-error hidden"></div>
+
+    <section id="welcomeScreen" class="welcome-panel">
+      <div class="welcome-badge">NODE.JS + POSTGRESQL + REDIS • VITE + TYPESCRIPT</div>
+      <h1>Аналитика любого профиля Steam в одном окне</h1>
+      <p class="welcome-desc">
+        Вставьте 17-значный <b>SteamID64</b>, короткий ник (vanity URL) или ссылку на профиль Steam в поле выше.
+        В настройках приватности Steam разделы <i>«Сведения об играх»</i> и <i>«Инвентарь»</i> должны быть открыты для всех.
+      </p>
+
+      <div class="welcome-features">
+        <div class="wf-card"><div class="wf-ico">📊</div><div class="wf-t">Инфографика</div><div class="wf-s">3D-планета жанров, спектр Топ-24 и 4 графика</div></div>
+        <div class="wf-card"><div class="wf-ico">⚗️</div><div class="wf-t">Таблица и Тир-лист</div><div class="wf-s">Элементы Менделеева с 3D-атомом и Drag &amp; Drop</div></div>
+        <div class="wf-card"><div class="wf-ico">📅</div><div class="wf-t">Календарь и Квиз</div><div class="wf-s">История по годам и квиз по отзывам Steam</div></div>
+        <div class="wf-card"><div class="wf-ico">🎒</div><div class="wf-t">Инвентарь и Подбор</div><div class="wf-s">Оценка скинов и умные рекомендации игр</div></div>
+      </div>
+
+      <div id="quickActions" class="welcome-quick"></div>
+    </section>
+
+    <main id="viewRoot" class="view-root hidden"></main>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>
