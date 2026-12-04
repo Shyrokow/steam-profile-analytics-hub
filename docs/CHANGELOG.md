@@ -47,3 +47,16 @@
 * Созданы клиенты внешних API в `apps/api/src/clients/`: `steamWebClient.ts`, `steamStoreClient.ts`, `steamSpyClient.ts`, `marketClient.ts`.
 * Реализованы сервисы (`services/`) и маршруты с валидацией Zod (`routes/`): все 13 совместимых GET-маршрутов + новый пакетный `POST /api/apps/batch`.
 * Проверка: `pnpm build`, `pnpm typecheck` и `GET /api/health` (`"db": "connected"`, `"redis": "connected"`, `"steamQuota": { "usedMin": 0, "usedDay": 0 }`).
+* Коммит `fce26a8` отправлен в GitHub.
+
+---
+
+## Этап 4 — Фоновый Cron цен скинов и автотесты Vitest
+* Установлен `node-cron` (`+ @types/node-cron`) в `apps/api`.
+* Создан планировщик `apps/api/src/jobs/marketPricesCron.ts`: раз в 6 часов (`0 */6 * * *`) обновляет оптовые цены USD для CS2 (`730`), Dota 2 (`570`), TF2 (`440`), Rust (`252490`) в PostgreSQL (`market_prices`) чанками по 500 записей и освежает курсы валют в Redis.
+* Созданы локальные HTML-фикстуры (`apps/api/tests/fixtures/moreLike.html`, `devSearch.html`) и 4 тестовых файла на **Vitest**:
+  * `moreLikeParser.test.ts` (3 теста);
+  * `devSearchParser.test.ts` (2 теста);
+  * `reviewCleaner.test.ts` (4 теста);
+  * `circuitBreaker.test.ts` (3 теста — проверка OPEN после 429 и минутного лимита Steam API).
+* Проверка: `pnpm test` (`12/12 passed` за 1.66 с), `pnpm build`, `pnpm typecheck`.

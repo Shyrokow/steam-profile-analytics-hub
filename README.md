@@ -28,7 +28,9 @@ site/
 │   │       ├── clients/      # Клиенты Steam Web API, Store, SteamSpy, Market
 │   │       ├── services/     # Бизнес-логика и кэширование
 │   │       ├── routes/       # HTTP-маршруты с валидацией Zod
+│   │       ├── jobs/         # Фоновый Cron (marketPricesCron.ts)
 │   │       └── server.ts     # Точка входа Fastify
+│   │   └── tests/            # Автотесты Vitest + локальные HTML-фикстуры
 │   └── web/                  # @steam-hub/web — Vite 6 + Vanilla TypeScript
 └── docs/
     └── CHANGELOG.md          # Поэтапный журнал разработки
@@ -128,6 +130,6 @@ pnpm dev:web
 - [x] **Этап 1:** Каркас монорепозитория (`pnpm workspaces`, Docker Compose, `@steam-hub/shared`, Fastify API, Vite Web)
 - [x] **Этап 2:** Схема PostgreSQL (6 таблиц), миграция Prisma, репозитории `appRepo` и `profileRepo`, лимиты Steam API
 - [x] **Этап 3:** Модульный бэкенд (Redis, Circuit Breaker, квота Steam, `httpClient`, парсеры, клиенты, сервисы, 14 маршрутов)
-- [ ] **Этап 4:** Фоновый Cron обновления цен скинов и курсов валют + автотесты Vitest
+- [x] **Этап 4:** Фоновый Cron обновления цен скинов и курсов валют + автотесты Vitest (12 тестов)
 - [ ] **Этап 5:** Миграция фронтенда (`core.js` и 8 модулей `views/*`) на Vite + TypeScript + IndexedDB
 - [ ] **Этап 6:** Production Dockerfile, GitHub Actions CI/CD, деплой и новые фичи (лидерборд, сравнение профилей)

@@ -3,6 +3,7 @@ import Fastify from "fastify";
 import { GENRE_PALETTE, REGION_IDS } from "@steam-hub/shared";
 import { loadEnv } from "./config/env.js";
 import { checkDbConnection, disconnectPrisma } from "./db/prisma.js";
+import { startMarketPricesCron } from "./jobs/marketPricesCron.js";
 import { getSteamQuotaUsage } from "./lib/circuitBreaker.js";
 import { checkRedisConnection, disconnectRedis } from "./lib/redisCache.js";
 import { registerAppsRoutes } from "./routes/apps.js";
@@ -21,7 +22,16 @@ export async function buildServer() {
     origin: env.CORS_ORIGIN === "*" ? true : env.CORS_ORIGIN.split(","),
   });
 
+  const stopCron =
+    env.NODE_ENV !== "test"
+      ? startMarketPricesCron({
+          info: (msg) => app.log.info(msg),
+          warn: (msg) => app.log.warn(msg),
+        })
+      : undefined;
+
   app.addHook("onClose", async () => {
+    stopCron?.();
     await Promise.all([disconnectPrisma(), disconnectRedis()]);
   });
 
