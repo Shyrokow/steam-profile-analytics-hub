@@ -3,6 +3,12 @@ import Fastify from "fastify";
 import { GENRE_PALETTE, REGION_IDS } from "@steam-hub/shared";
 import { loadEnv } from "./config/env.js";
 import { checkDbConnection, disconnectPrisma } from "./db/prisma.js";
+import { getSteamQuotaUsage } from "./lib/circuitBreaker.js";
+import { checkRedisConnection, disconnectRedis } from "./lib/redisCache.js";
+import { registerAppsRoutes } from "./routes/apps.js";
+import { registerInventoryRoutes } from "./routes/inventory.js";
+import { registerProfileRoutes } from "./routes/profile.js";
+import { registerRecommendRoutes } from "./routes/recommend.js";
 
 const env = loadEnv();
 
@@ -16,25 +22,32 @@ export async function buildServer() {
   });
 
   app.addHook("onClose", async () => {
-    await disconnectPrisma();
+    await Promise.all([disconnectPrisma(), disconnectRedis()]);
   });
 
   app.get("/api/health", async () => {
-    const dbOk = await checkDbConnection();
+    const [dbOk, redisOk, steamQuota] = await Promise.all([
+      checkDbConnection(),
+      checkRedisConnection(),
+      getSteamQuotaUsage(),
+    ]);
     return {
-      status: dbOk ? "ok" : "degraded",
+      status: dbOk && redisOk ? "ok" : "degraded",
       service: "@steam-hub/api",
       db: dbOk ? "connected" : "disconnected",
+      redis: redisOk ? "connected" : "disconnected",
       regions: REGION_IDS,
       genresCount: Object.keys(GENRE_PALETTE).length,
-      steamLimits: {
-        maxPerMin: env.STEAM_MAX_REQ_PER_MIN,
-        maxPerDay: env.STEAM_MAX_REQ_PER_DAY,
-        concurrency: env.STEAM_CONCURRENCY,
-      },
+      steamQuota,
+      concurrency: env.STEAM_CONCURRENCY,
       timestamp: new Date().toISOString(),
     };
   });
+
+  await registerProfileRoutes(app);
+  await registerAppsRoutes(app);
+  await registerInventoryRoutes(app);
+  await registerRecommendRoutes(app);
 
   return app;
 }
