@@ -6,3 +6,98 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+model App {
+  appid       Int            @id
+  name        String
+  dev         String         @default("")
+  releaseYear Int?           @map("release_year")
+  genre       String
+  storeGenres Json           @default("[]") @map("store_genres")
+  tags        Json           @default("{}")
+  rating      Float?
+  positive    Int            @default(0)
+  negative    Int            @default(0)
+  medMins     Int            @default(0) @map("med_mins")
+  avgMins     Int            @default(0) @map("avg_mins")
+  owners      String?
+  ownersMin   Int            @default(0) @map("owners_min")
+  desc        String?
+  shots       Json           @default("[]")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  prices       AppPrice[]
+  priceHistory PriceHistory[]
+
+  @@index([genre])
+  @@index([updatedAt])
+  @@map("apps")
+}
+
+model AppPrice {
+  appid        Int
+  regionCc     String   @map("region_cc")
+  priceInitial Float    @map("price_initial")
+  priceFinal   Float    @map("price_final")
+  discountPct  Int      @default(0) @map("discount_pct")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  app App @relation(fields: [appid], references: [appid], onDelete: Cascade)
+
+  @@id([appid, regionCc])
+  @@index([regionCc, updatedAt])
+  @@map("app_prices")
+}
+
+model PriceHistory {
+  id          BigInt   @id @default(autoincrement())
+  appid       Int
+  regionCc    String   @map("region_cc")
+  priceFinal  Float    @map("price_final")
+  discountPct Int      @default(0) @map("discount_pct")
+  recordedAt  DateTime @default(now()) @map("recorded_at")
+
+  app App @relation(fields: [appid], references: [appid], onDelete: Cascade)
+
+  @@index([appid, regionCc, recordedAt])
+  @@map("price_history")
+}
+
+model AppRelation {
+  sourceAppid Int      @map("source_appid")
+  targetAppid Int      @map("target_appid")
+  targetName  String   @default("") @map("target_name")
+  sourceType  String   @map("source_type")
+  rank        Int      @default(0)
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@id([sourceAppid, targetAppid, sourceType])
+  @@index([sourceAppid, sourceType])
+  @@map("app_relations")
+}
+
+model MarketPrice {
+  appid          Int
+  marketHashName String   @map("market_hash_name")
+  priceUsd       Float    @map("price_usd")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@id([appid, marketHashName])
+  @@index([appid])
+  @@map("market_prices")
+}
+
+model ProfileSnapshot {
+  steamId         String   @id @map("steam_id")
+  nickname        String
+  avatarUrl       String   @default("") @map("avatar_url")
+  gamesCount      Int      @default(0) @map("games_count")
+  totalHours      Float    @default(0) @map("total_hours")
+  accountValueUsd Float    @default(0) @map("account_value_usd")
+  perfectGames    Int      @default(0) @map("perfect_games")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([totalHours])
+  @@index([accountValueUsd])
+  @@map("profile_snapshots")
+}

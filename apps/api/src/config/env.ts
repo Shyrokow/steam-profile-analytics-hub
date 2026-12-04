@@ -7,6 +7,10 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
   CORS_ORIGIN: z.string().default("*"),
   STEAM_API_KEY: z.string().default(""),
+  STEAM_MAX_REQ_PER_MIN: z.coerce.number().int().min(1).max(120).default(20),
+  STEAM_MAX_REQ_PER_DAY: z.coerce.number().int().min(10).max(90000).default(5000),
+  STEAM_CONCURRENCY: z.coerce.number().int().min(1).max(5).default(2),
+  STEAM_CIRCUIT_BREAKER_SEC: z.coerce.number().int().min(15).max(600).default(90),
   DATABASE_URL: z
     .string()
     .default("postgresql://steamhub:steamhub_dev_password@localhost:5432/steamhub?schema=public"),
