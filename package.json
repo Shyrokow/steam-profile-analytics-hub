@@ -1,0 +1,19 @@
+{
+  "name": "steam-hub",
+  "version": "2.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"@steam-hub/api\" --filter \"@steam-hub/web\" dev",
+    "dev:api": "pnpm --filter @steam-hub/api dev",
+    "dev:web": "pnpm --filter @steam-hub/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}
