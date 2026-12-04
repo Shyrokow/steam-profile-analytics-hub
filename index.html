@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steam Profile Analytics Hub</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Compact Navigation Dropdown (keeps header on a single clean row) */
+    .hub-header {
+      position: relative;
+      z-index: 120;
+    }
+    .hub-nav-dropdown {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .hub-nav-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #131D33;
+      border: 1.5px solid var(--accent, #38BDF8);
+      color: var(--text-main, #F8FAFC);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .hub-nav-trigger:hover {
+      background: #1A2847;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.30);
+    }
+    .hub-nav-caret {
+      font-size: 10px;
+      opacity: 0.8;
+      transition: transform 0.18s ease;
+    }
+    .hub-nav-dropdown.open .hub-nav-caret {
+      transform: rotate(180deg);
+    }
+    .hub-nav-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 265px;
+      background: rgba(11, 18, 34, 0.98);
+      border: 1.5px solid var(--border, #26344F);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      z-index: 300;
+    }
+    .hub-nav-dropdown.open .hub-nav-menu {
+      display: flex;
+      animation: hubMenuIn 0.14s ease-out;
+    }
+    @keyframes hubMenuIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hub-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-main, #F8FAFC);
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .hub-menu-item:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .hub-menu-item.active {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: var(--accent, #38BDF8);
+    }
+    .hub-mi-ico {
+      font-size: 17px;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .hub-mi-txt {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .hub-mi-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .hub-mi-sub {
+      font-size: 10.5px;
+      color: var(--text-sub, #94A3B8);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hub-mi-check {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--accent, #38BDF8);
+      opacity: 0;
+    }
+    .hub-menu-item.active .hub-mi-check {
+      opacity: 1;
+    }
+    @media (max-width: 640px) {
+      .hub-nav-menu {
+        left: 0;
+        right: auto;
+        min-width: 250px;
+      }
+    }
+
+    /* CRT Theme Overrides for Dropdown */
+    body.theme-crt .hub-nav-trigger {
+      background: #101813 !important;
+      border-color: #6DF5A4 !important;
+      color: #9EFFC4 !important;
+      box-shadow: 0 0 12px rgba(109, 245, 164, 0.25) !important;
+      font-family: 'Consolas', monospace;
+    }
+    body.theme-crt .hub-nav-menu {
+      background: rgba(12, 19, 15, 0.98) !important;
+      border-color: #6DF5A4 !important;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8), 0 0 22px rgba(109, 245, 164, 0.25) !important;
+    }
+    body.theme-crt .hub-menu-item {
+      color: #9EFFC4 !important;
+      font-family: 'Consolas', monospace;
+    }
+    body.theme-crt .hub-menu-item:hover {
+      background: rgba(109, 245, 164, 0.14) !important;
+      border-color: #4DBB7A !important;
+    }
+    body.theme-crt .hub-menu-item.active {
+      background: rgba(109, 245, 164, 0.24) !important;
+      border-color: #9EFFC4 !important;
+      color: #E8FFF1 !important;
+    }
+    body.theme-crt .hub-mi-sub {
+      color: #66B888 !important;
+    }
+    body.theme-crt .hub-mi-check {
+      color: #9EFFC4 !important;
+    }
+  </style>
+</head>
+<body class="theme-crt">
+  <div class="hub-shell">
+    <!-- Sticky Top Navigation & Search Bar -->
+    <header class="hub-header">
+      <div class="hub-brand">
+        <div id="hubAvatar" class="hub-avatar" title="Профиль Steam">S</div>
+        <div class="hub-brand-text">
+          <div class="hub-eyebrow">STEAM HUB // ONLINE</div>
+          <div id="hubTitle" class="hub-title">Steam Analytics</div>
+        </div>
+      </div>
+
+      <form id="profileForm" class="hub-search-form" autocomplete="off">
+        <input
+          id="steamInput"
+          type="text"
+          class="hub-input"
+          placeholder="SteamID64, ник или ссылка на профиль..."
+          aria-label="SteamID64 или ссылка на профиль"
+        >
+        <button type="submit" id="btnLoadProfile" class="hub-btn hub-btn-primary">Загрузить</button>
+      </form>
+
+      <!-- Compact Dropdown Menu for Sections -->
+      <nav id="hubNavDropdown" class="hub-nav-dropdown" aria-label="Разделы">
+        <button type="button" id="hubNavTrigger" class="hub-nav-trigger" aria-haspopup="true" aria-expanded="false">
+          <span id="hubNavLabel">📊 Инфографика</span>
+          <span class="hub-nav-caret">▼</span>
+        </button>
+        <div id="hubNavMenu" class="hub-nav-menu" role="menu">
+          <button type="button" class="hub-menu-item hub-tab active" data-tab="infographic" data-label="📊 Инфографика" role="menuitem">
+            <span class="hub-mi-ico">📊</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Инфографика</span>
+              <span class="hub-mi-sub">3D-планета жанров, спектр и графики</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="periodic" data-label="⚗️ Таблица" role="menuitem">
+            <span class="hub-mi-ico">⚗️</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Таблица Менделеева</span>
+              <span class="hub-mi-sub">Игры как элементы + 3D-атом</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="tierlist" data-label="🏆 Тир-лист" role="menuitem">
+            <span class="hub-mi-ico">🏆</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Тир-лист S → F</span>
+              <span class="hub-mi-sub">Ранжирование и Drag & Drop</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="quiz" data-label="🎲 Квиз" role="menuitem">
+            <span class="hub-mi-ico">🎲</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Квиз по профилю</span>
+              <span class="hub-mi-sub">Вопросы по отзывам, кадрам и тегам</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="calendar" data-label="📅 Календарь" role="menuitem">
+            <span class="hub-mi-ico">📅</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Календарь истории</span>
+              <span class="hub-mi-sub">Тепловая карта по годам и ачивкам</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="global" data-label="🌍 Рейтинг" role="menuitem">
+            <span class="hub-mi-ico">🌍</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Мировой рейтинг</span>
+              <span class="hub-mi-sub">Перцентиль по часам и достижениям</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="inventory" data-label="🎒 Инвентарь" role="menuitem">
+            <span class="hub-mi-ico">🎒</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Инвентарь и стоимость</span>
+              <span class="hub-mi-sub">Полная цена аккаунта и скинов (₴)</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+          <button type="button" class="hub-menu-item hub-tab" data-tab="recommend" data-label="🎯 Рекомендации" role="menuitem">
+            <span class="hub-mi-ico">🎯</span>
+            <span class="hub-mi-txt">
+              <span class="hub-mi-title">Умные рекомендации</span>
+              <span class="hub-mi-sub">Подбор новых игр по тегам и студиям</span>
+            </span>
+            <span class="hub-mi-check">✓</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="hub-actions">
+        <button type="button" id="btnShareLink" class="hub-btn hidden" title="Скопировать ссылку на профиль">🔗</button>
+        <button type="button" id="btnThemeToggle" class="hub-btn hub-btn-theme" title="Переключить стиль">🎨 Стандарт</button>
+      </div>
+    </header>
+
+    <!-- Background Metadata Progress Bar -->
+    <div id="statusBar" class="hub-status hidden">
+      <span id="statusText" class="status-text">Загрузка...</span>
+      <div class="status-track"><div id="statusFill" class="status-fill"></div></div>
+    </div>
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="hub-error hidden"></div>
+
+    <!-- Welcome Screen (shown before any profile is loaded) -->
+    <section id="welcomeScreen" class="welcome-panel">
+      <div class="welcome-badge">DIRECT STEAM WEB API • CLOUDFLARE WORKER</div>
+      <h1>Аналитика любого профиля Steam в одном окне</h1>
+      <p class="welcome-desc">
+        Вставьте 17-значный <b>SteamID64</b>, короткий ник (vanity URL) или ссылку на профиль Steam в поле выше.
+        В настройках приватности Steam разделы <i>«Сведения об играх»</i> и <i>«Инвентарь»</i> должны быть открыты для всех.
+      </p>
+
+      <div class="welcome-features">
+        <div class="wf-card"><div class="wf-ico">📊</div><div class="wf-t">Инфографика</div><div class="wf-s">3D-планета жанров, спектр Топ-24 и 4 графика</div></div>
+        <div class="wf-card"><div class="wf-ico">⚗️</div><div class="wf-t">Таблица и Тир-лист</div><div class="wf-s">Элементы Менделеева с 3D-атомом и Drag & Drop</div></div>
+        <div class="wf-card"><div class="wf-ico">📅</div><div class="wf-t">Календарь и Квиз</div><div class="wf-s">История по годам и квиз по отзывам Steam</div></div>
+        <div class="wf-card"><div class="wf-ico">🎒</div><div class="wf-t">Инвентарь и Подбор</div><div class="wf-s">Оценка скинов и умные рекомендации игр</div></div>
+      </div>
+
+      <div id="quickActions" class="welcome-quick"></div>
+    </section>
+
+    <!-- Active View Container -->
+    <main id="viewRoot" class="view-root hidden"></main>
+  </div>
+
+  <!-- Universal Modal (Game Details or Games List) -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div id="modalCard" class="modal-card">
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- Core + Modular Views -->
+  <script src="core.js"></script>
+  <script src="views/infographic.js" defer></script>
+  <script src="views/periodic.js" defer></script>
+  <script src="views/tierlist.js" defer></script>
+  <script src="views/quiz.js" defer></script>
+  <script src="views/calendar.js" defer></script>
+  <script src="views/global.js" defer></script>
+  <script src="views/inventory.js" defer></script>
+  <script src="views/recommend.js" defer></script>
+</body>
+</html>
