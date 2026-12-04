@@ -15,11 +15,15 @@ import { closeModal, openGameModal } from "./ui/modal.js";
 import { esc } from "./utils/format.js";
 import { infographicView } from "./views/infographic/index.js";
 import { periodicView } from "./views/periodic/index.js";
+import { quizView } from "./views/quiz/index.js";
+import { tierlistView } from "./views/tierlist/index.js";
 import type { TabId, ViewModule } from "./views/types.js";
 
 const views: Partial<Record<TabId, ViewModule>> = {
   infographic: infographicView,
   periodic: periodicView,
+  tierlist: tierlistView,
+  quiz: quizView,
 };
 let mountedTab: TabId | null = null;
 
