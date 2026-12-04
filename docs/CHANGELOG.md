@@ -71,3 +71,12 @@
 * Создан типизированный стор `apps/web/src/store/appStore.ts` (полный отказ от глобального `window.SteamHub`, подписки `subscribeStore`, отмена устаревших сессий `loadSessionId`).
 * Определён строгий интерфейс `ViewModule` (`apps/web/src/views/types.ts`), перенесена универсальная модалка (`apps/web/src/ui/modal.ts`), оболочка `apps/web/index.html`, стили `main.css` и отдельный файл CRT-темы `crt.css`.
 * Проверка: `pnpm build` (Vite собрал бандлы с хэшами cache-busting за 156 мс), `pnpm typecheck` (0 ошибок), `pnpm test` (`12/12 passed`).
+* Коммит `3f0167d` отправлен в GitHub.
+
+---
+
+## Этап 5Б (часть 1/4) — Модули `infographic` и `periodic`
+* Перенесена **Инфографика** (`apps/web/src/views/infographic/index.ts` + `style.css`): 3D-глобус жанров на Canvas, спектр Топ-24 частиц, матрица тиров, 10 строк досье, 7 глифов, KPI-карточки, 4 графика (включая SVG-кольцо Парето), переключение регионов и CRT-тема.
+* Перенесена **Таблица Менделеева** (`apps/web/src/views/periodic/index.ts` + `style.css`): раскладка 118 игр + секция изотопов, фильтры по жанрам/титанам/поиску, химический и обложечный режимы, модалка с анимированным SVG-атомом.
+* Оба модуля подключены в `apps/web/src/main.ts`.
+* Проверка: `pnpm build` (198 мс) и `pnpm typecheck` (0 ошибок).
