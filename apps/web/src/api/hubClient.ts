@@ -92,9 +92,22 @@ export interface ItemPriceApiResponse {
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`);
-  const data = (await res.json()) as T & { error?: string };
+  const text = await res.text();
+  let data: (T & { error?: string }) | null = null;
+  if (text) {
+    try {
+      data = JSON.parse(text) as T & { error?: string };
+    } catch {
+      // non-JSON body (e.g. Vite proxy 500/502 while API restarts)
+    }
+  }
   if (!res.ok) {
-    throw new Error(data.error ?? `HTTP ${res.status}`);
+    throw new Error(
+      data?.error ?? `Сервер API временно недоступен (HTTP ${res.status}). Повторите запрос.`,
+    );
+  }
+  if (data === null) {
+    throw new Error("Пустой ответ от сервера API. Повторите запрос.");
   }
   return data;
 }
