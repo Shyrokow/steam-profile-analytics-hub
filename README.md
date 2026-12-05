@@ -139,5 +139,5 @@ pnpm dev:web
 - [x] **Этап 3:** Модульный бэкенд (Redis, Circuit Breaker, квота Steam, `httpClient`, парсеры, клиенты, сервисы, 14 маршрутов)
 - [x] **Этап 4:** Фоновый Cron обновления цен скинов и курсов валют + автотесты Vitest (12 тестов)
 - [x] **Этап 5А:** Миграция ядра фронтенда (`core.js` → `appStore.ts`, `idbCache.ts`, `hubClient.ts`, `main.css` + `crt.css`) на Vite + TypeScript + IndexedDB
-- [ ] **Этап 5Б:** Перенос 8 аналитических модулей (`views/*`) в `apps/web/src/views/` (готово: **6/8** — `infographic`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`; осталось: `inventory`, `recommend`)
+- [x] **Этап 5Б:** Перенос всех 8 аналитических модулей (`views/*`) в `apps/web/src/views/` (`infographic`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`)
 - [ ] **Этап 6:** Production Dockerfile, GitHub Actions CI/CD, деплой и новые фичи (лидерборд, сравнение профилей)

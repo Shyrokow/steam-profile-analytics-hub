@@ -16,8 +16,10 @@ import { esc } from "./utils/format.js";
 import { calendarView } from "./views/calendar/index.js";
 import { globalView } from "./views/global/index.js";
 import { infographicView } from "./views/infographic/index.js";
+import { inventoryView } from "./views/inventory/index.js";
 import { periodicView } from "./views/periodic/index.js";
 import { quizView } from "./views/quiz/index.js";
+import { recommendView } from "./views/recommend/index.js";
 import { tierlistView } from "./views/tierlist/index.js";
 import type { TabId, ViewModule } from "./views/types.js";
 
@@ -28,6 +30,8 @@ const views: Partial<Record<TabId, ViewModule>> = {
   quiz: quizView,
   calendar: calendarView,
   global: globalView,
+  inventory: inventoryView,
+  recommend: recommendView,
 };
 let mountedTab: TabId | null = null;
 
