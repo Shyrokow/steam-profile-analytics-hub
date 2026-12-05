@@ -249,7 +249,7 @@ function renderBoard(root: HTMLElement, state: AppState): void {
         const img = document.createElement("img");
         img.className = "tl-cov";
         img.loading = "lazy";
-        img.alt = g.shortName;
+        img.alt = "";
         attachCoverFallback(img, coverUrls(g.appid));
 
         const rateHtml = g.rating ? `<span class="tl-rate">★${Math.round(g.rating)}%</span>` : "";

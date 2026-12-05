@@ -63,7 +63,7 @@
 
 .dt-search {
   height: 32px;
-  min-width: 210px;
+  min-width: 248px;
   background: var(--bg-input);
   border: 1px solid var(--border-default);
   border-radius: 8px;

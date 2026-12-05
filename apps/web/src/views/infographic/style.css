@@ -305,10 +305,14 @@
 
 .inf-globe-grid {
   display: grid;
-  grid-template-columns: minmax(118px, 0.92fr) 1.35fr;
+  grid-template-columns: minmax(128px, 0.96fr) 1.32fr;
   gap: 10px;
   align-items: center;
   flex: 1;
+}
+
+.inf-globe-grid > div {
+  min-width: 0;
 }
 
 .inf-areal-title {
@@ -330,12 +334,18 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  white-space: nowrap;
+  min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
   transition:
     background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
+}
+
+.inf-areal-item > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .inf-areal-item:hover,
