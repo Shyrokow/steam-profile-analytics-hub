@@ -1,5 +1,6 @@
 import "./styles/tokens.css";
 import "./styles/main.css";
+import "./styles/data-table.css";
 import { cleanupExpiredIdbCache } from "./storage/idbCache.js";
 import {
   appState,
