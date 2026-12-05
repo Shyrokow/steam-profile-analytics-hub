@@ -293,14 +293,13 @@
   margin-top: 2px;
 }
 
-/* Planet Earth styled Genre Globe card */
+/* Genre Globe card — matches sibling cards seamlessly */
 .inf-globe-card {
   padding: 14px 16px 12px;
   min-height: 296px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: linear-gradient(155deg, var(--planet-bg-from) 0%, var(--planet-bg-to) 100%);
 }
 
 .inf-globe-grid {
