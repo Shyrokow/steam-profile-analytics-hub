@@ -444,8 +444,8 @@ async function openRecDetailModal(c: ScoredCand): Promise<void> {
   if (!modalCard || !modalContent || !modalBackdrop) return;
 
   const reg = getRegionConfig();
-  const clr = currentState?.isCrt ? "#80FFB2" : "#38BDF8";
-  modalCard.style.borderColor = clr;
+  const clr = "#7C9CFF";
+  modalCard.style.borderColor = "";
 
   const renderBody = (meta: AppMeta | null) => {
     const bp = candidatePrices[String(c.appid)];

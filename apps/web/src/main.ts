@@ -1,5 +1,5 @@
+import "./styles/tokens.css";
 import "./styles/main.css";
-import "./styles/crt.css";
 import { cleanupExpiredIdbCache } from "./storage/idbCache.js";
 import {
   appState,
@@ -10,6 +10,7 @@ import {
   setTheme,
   subscribeStore,
   type AppState,
+  type ThemeMode,
 } from "./store/appStore.js";
 import { closeModal, openGameModal } from "./ui/modal.js";
 import { esc } from "./utils/format.js";
@@ -159,10 +160,19 @@ function mountActiveTab(force = false): void {
   }
 }
 
-function applyThemeDom(isCrt: boolean): void {
-  document.body.classList.toggle("theme-crt", isCrt);
+const SUN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+function applyThemeDom(theme: ThemeMode): void {
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
   const btn = document.getElementById("btnThemeToggle");
-  if (btn) btn.textContent = isCrt ? "🎨 Стандарт" : "📟 ПРОЕКТ // CRT";
+  if (btn) {
+    const isDark = theme === "dark";
+    btn.innerHTML = `${isDark ? SUN_SVG : MOON_SVG}<span>${isDark ? "Светлая" : "Тёмная"}</span>`;
+    btn.setAttribute("aria-label", isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему");
+    btn.title = isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+  }
 }
 
 function syncNavDropdown(tab: TabId): void {
@@ -192,8 +202,8 @@ subscribeStore((event, state) => {
   } else if (event.type === "region_changed") {
     views[state.activeTab]?.onRegionChange?.(event.region, state);
   } else if (event.type === "theme_changed") {
-    applyThemeDom(event.isCrt);
-    views[state.activeTab]?.onThemeChange?.(event.isCrt);
+    applyThemeDom(event.theme);
+    views[state.activeTab]?.onThemeChange?.(event.theme);
   } else if (event.type === "tab_changed") {
     syncNavDropdown(event.tab);
     mountActiveTab(false);
@@ -229,7 +239,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
-  setTheme(!appState.isCrt);
+  setTheme(appState.theme === "dark" ? "light" : "dark");
 });
 
 document.getElementById("btnShareLink")?.addEventListener("click", async () => {
@@ -260,7 +270,7 @@ document.addEventListener("keydown", (e) => {
 
 // Bootstrap
 initSavedPreferences();
-applyThemeDom(appState.isCrt);
+applyThemeDom(appState.theme);
 syncNavDropdown(appState.activeTab);
 void cleanupExpiredIdbCache();
 

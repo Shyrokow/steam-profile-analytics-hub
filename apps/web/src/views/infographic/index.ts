@@ -981,10 +981,10 @@ export const infographicView: ViewModule = {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       const sec = ts / 1000;
-      const isCrt = Boolean(currentState?.isCrt);
-      drawGlobe(globeCv, sec, dt, isCrt);
-      drawSpectrum(specCv, sec, dt, isCrt);
-      if (animRunning) drawTiers(sec, isCrt);
+      const isLight = currentState?.theme === "light";
+      drawGlobe(globeCv, sec, dt, false);
+      drawSpectrum(specCv, sec, dt, false);
+      if (animRunning) drawTiers(sec, isLight ? false : false);
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1000,10 +1000,10 @@ export const infographicView: ViewModule = {
     if (currentRoot) renderDynamicSections(currentRoot, state);
   },
 
-  onThemeChange(isCrt) {
+  onThemeChange(_theme) {
     specReveal = 0.25;
     if (currentRoot) {
-      drawTiers(performance.now() / 1000, isCrt);
+      drawTiers(performance.now() / 1000, false);
       animateBars(currentRoot);
     }
   },
