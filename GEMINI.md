@@ -4,7 +4,7 @@
 - **Monorepo**: `pnpm` workspaces (`packages/shared`, `apps/api`, `apps/web`)
 - **Shared (`@steam-hub/shared`)**: TypeScript domain types and contracts (`strict: true`). Must be built (`pnpm --filter @steam-hub/shared build`) before typechecking `apps/api` and `apps/web` on a clean checkout.
 - **Backend (`apps/api`)**: Node.js 22 + Fastify 5 + TypeScript (`strict: true`) + Zod + Prisma + PostgreSQL 16 + Redis 7 + Vitest.
-- **Frontend (`apps/web`)**: Vite 6 + Vanilla TypeScript (`strict: true`, no React/Vue) + modular CSS (`src/styles/main.css`, `src/styles/crt.css`) + IndexedDB (`idb-keyval`).
+- **Frontend (`apps/web`)**: Vite 6 + Vanilla TypeScript (`strict: true`, no React/Vue) + unified Dark/Light CSS (`src/styles/tokens.css`, `src/styles/main.css`, `src/styles/data-table.css`) + IndexedDB (`idb-keyval`).
 
 ## 2. Local Development & Ports
 Full runbook: `docs/DEV_RUNBOOK.md`.
@@ -22,7 +22,7 @@ Full runbook: `docs/DEV_RUNBOOK.md`.
   - `apps/web/src/api/hubClient.ts` (API client contracts)
   - `apps/web/src/store/appStore.ts` (centralized profile/library state)
   - `apps/web/src/storage/idbCache.ts` (IndexedDB persistence)
-  - All 8 analytical views under `apps/web/src/views/`: `infographic`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`.
+  - All 9 analytical views under `apps/web/src/views/`: `infographic`, `compare` (standalone 2-profile comparison), `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`.
 - **API & Secrets**: Never commit `.env` or secrets. Never make live Steam API calls in automated tests (`steamQuota` must stay untouched; use mocks/fixtures in Vitest).
 - **No Heavy Binaries in Git**: Never commit `.pdf` files or third-party skill bundles (`.agents/skills/` is gitignored).
 

@@ -16,7 +16,7 @@ site/
 ├── tsconfig.base.json        # Строгий TypeScript (strict: true, ES2022)
 ├── .env.example              # Шаблон переменных окружения
 ├── packages/
-│   └── shared/               # @steam-hub/shared — единые типы, 5 регионов, 24 жанра
+│   └── shared/               # @steam-hub/shared — единые типы, 5 регионов, 24 жанра, движок сравнения профилей
 ├── apps/
 │   ├── api/                  # @steam-hub/api — Fastify 5 + Prisma + Redis + Zod
 │   │   ├── prisma/           # Схема БД (6 таблиц) и миграции
@@ -36,9 +36,9 @@ site/
 │           ├── api/          # hubClient.ts (POST /api/apps/batch + все маршруты)
 │           ├── storage/      # idbCache.ts (idb-keyval с TTL и автоочисткой)
 │           ├── store/        # appStore.ts (типизированный стор вместо window.SteamHub)
-│           ├── styles/       # main.css и crt.css
-│           ├── ui/           # modal.ts
-│           └── views/        # Интерфейс ViewModule и 8 аналитических модулей
+│           ├── styles/       # tokens.css (Dark/Light), main.css, data-table.css
+│           ├── ui/           # modal.ts, welcomePlanet.ts (интерактивная 3D-планета)
+│           └── views/        # Интерфейс ViewModule и 9 аналитических модулей (вкл. compare)
 └── docs/
     ├── CHANGELOG.md          # Поэтапный журнал разработки
     ├── DEV_RUNBOOK.md        # Шпаргалка быстрого запуска серверов и правил проекта
@@ -145,6 +145,10 @@ pnpm dev:web
 - [x] **Этап 5А:** Миграция ядра фронтенда (`core.js` → `appStore.ts`, `idbCache.ts`, `hubClient.ts`, `main.css` + `crt.css`) на Vite + TypeScript + IndexedDB
 - [x] **Этап 5Б:** Перенос всех 8 аналитических модулей (`views/*`) в `apps/web/src/views/` (`infographic`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`)
 - [x] **Этап 6:** Production `Dockerfile`, GitHub Actions CI/CD, API лидерборда/статистики БД и чек-лист деплоя
+- [x] **Редизайн фронтенда v2.1:** Единая дизайн-система **Dark** (по умолчанию) / **Light** (`tokens.css`, `data-table.css`), каркас Snow + Wanted (фиксированный сайдбар, sticky topbar, мобильный drawer, 3D-планета на стартовом экране) и полная унификация всех 8 аналитических вьюшек (устаревший CRT-режим удалён)
+- [x] **Фича v2.2 — Сравнение профилей (`compare`):** Автономная страница сравнения двух профилей Steam (`?tab=compare&a=...&b=...`), работающая независимо от главного профиля в шапке. Включает движок `compareProfiles()` в `@steam-hub/shared` (3 юнит-теста Vitest, итого `18/18`), индекс совместимости `0–100%`, дуэль по 7 показателям, «Общие фавориты», сравнение жанров и сортируемую таблицу всех игр с фильтрами и мгновенным поиском.
+
+> **Примечание по фронтенду (v2.1–v2.2):** все разделы (`infographic`, `compare`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`) построены на единых CSS-токенах `apps/web/src/styles/tokens.css` и переиспользуемых таблицах `apps/web/src/styles/data-table.css` с полной поддержкой Dark/Light тем и адаптивностью под Desktop/Mobile. Раздел **«Сравнение профилей»** (`apps/web/src/views/compare/`) открывается напрямую без предварительной загрузки главного профиля.
 
 ---
 

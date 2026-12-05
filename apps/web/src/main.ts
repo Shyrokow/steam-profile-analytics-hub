@@ -17,6 +17,7 @@ import { closeModal, openGameModal } from "./ui/modal.js";
 import { createWelcomePlanet, type WelcomePlanetController } from "./ui/welcomePlanet.js";
 import { esc } from "./utils/format.js";
 import { calendarView } from "./views/calendar/index.js";
+import { compareView } from "./views/compare/index.js";
 import { globalView } from "./views/global/index.js";
 import { infographicView } from "./views/infographic/index.js";
 import { inventoryView } from "./views/inventory/index.js";
@@ -28,6 +29,7 @@ import type { TabId, ViewModule } from "./views/types.js";
 
 const views: Partial<Record<TabId, ViewModule>> = {
   infographic: infographicView,
+  compare: compareView,
   periodic: periodicView,
   tierlist: tierlistView,
   quiz: quizView,
@@ -36,11 +38,13 @@ const views: Partial<Record<TabId, ViewModule>> = {
   inventory: inventoryView,
   recommend: recommendView,
 };
+const STANDALONE_TABS = new Set<TabId>(["compare"]);
 let mountedTab: TabId | null = null;
 let welcomePlanet: WelcomePlanetController | null = null;
 
 const TAB_LABELS: Record<TabId, string> = {
   infographic: "Инфографика",
+  compare: "Сравнение профилей",
   periodic: "Таблица Менделеева",
   tierlist: "Тир-лист S → F",
   quiz: "Квиз по профилю",
@@ -181,7 +185,7 @@ function renderPlaceholder(root: HTMLElement, tabId: TabId, state: AppState): vo
 }
 
 function mountActiveTab(force = false): void {
-  if (!appState.steamId) return;
+  if (!appState.steamId && !STANDALONE_TABS.has(appState.activeTab)) return;
   const root = document.getElementById("viewRoot");
   if (!root) return;
 
@@ -222,7 +226,7 @@ function syncNavSelection(tab: TabId): void {
     b.classList.toggle("active", active);
     b.setAttribute("aria-current", active ? "page" : "false");
   });
-  if (appState.steamId) {
+  if (appState.steamId || STANDALONE_TABS.has(tab)) {
     const crumb = document.getElementById("topbarBreadcrumb");
     if (crumb) crumb.textContent = TAB_LABELS[tab];
   }
@@ -251,9 +255,11 @@ subscribeStore((event, state) => {
     views[state.activeTab]?.onThemeChange?.(event.theme);
   } else if (event.type === "tab_changed") {
     syncNavSelection(event.tab);
-    if (state.steamId) {
+    if (state.steamId || STANDALONE_TABS.has(event.tab)) {
       showWorkspaceView(event.tab);
       mountActiveTab(false);
+    } else {
+      showWelcomeScreen();
     }
   }
 });
@@ -293,7 +299,7 @@ document.querySelectorAll<HTMLElement>(".hub-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     const tab = btn.dataset.tab as TabId | undefined;
     if (!tab) return;
-    if (appState.steamId) {
+    if (appState.steamId || STANDALONE_TABS.has(tab)) {
       showWorkspaceView(tab);
     }
     setActiveTab(tab);
@@ -360,7 +366,19 @@ if (qa) {
   bDemo.textContent = "Демо-профиль (76561198065100435)";
   bDemo.addEventListener("click", () => void loadProfile("76561198065100435"));
   qa.appendChild(bDemo);
+
+  const bCompare = document.createElement("button");
+  bCompare.type = "button";
+  bCompare.className = "hub-btn";
+  bCompare.textContent = "Сравнить два профиля";
+  bCompare.addEventListener("click", () => setActiveTab("compare"));
+  qa.appendChild(bCompare);
 }
 
-const urlId = new URLSearchParams(window.location.search).get("id");
+const urlParams = new URLSearchParams(window.location.search);
+const urlId = urlParams.get("id");
+const urlTab = urlParams.get("tab") as TabId | null;
+if (urlTab === "compare" || (urlParams.get("a") && urlParams.get("b"))) {
+  setActiveTab("compare");
+}
 if (urlId) void loadProfile(urlId);

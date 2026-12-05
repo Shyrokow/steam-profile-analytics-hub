@@ -3,6 +3,7 @@ import type { AppState, ThemeMode } from "../store/appStore.js";
 
 export type TabId =
   | "infographic"
+  | "compare"
   | "periodic"
   | "tierlist"
   | "quiz"
