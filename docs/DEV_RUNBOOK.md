@@ -40,4 +40,5 @@ pnpm test
 * **Секреты:** `STEAM_API_KEY` хранится только в локальном `apps/api/.env` (в `.gitignore`). Никогда не коммитить `.env` и не писать ключ в `.env.example`.
 * **Защита Steam API:** во время автотестов и проверок не делать живых запросов к Steam (`steamQuota.usedMin === 0`).
 * **Документация:** после значимых изменений обновлять `README.md` и `docs/CHANGELOG.md`.
+* **Ветки и коммиты:** новые фичи не пушить напрямую в `main`, разделять коммиты по `web` / `api` / `shared` — подробнее в `docs/GIT_WORKFLOW.md`.
 * **Git на Windows:** `git add/commit/push` и `pnpm install/add` выполнять вне sandbox (`BypassSandbox: true`).
