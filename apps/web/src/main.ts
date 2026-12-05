@@ -13,6 +13,8 @@ import {
 } from "./store/appStore.js";
 import { closeModal, openGameModal } from "./ui/modal.js";
 import { esc } from "./utils/format.js";
+import { calendarView } from "./views/calendar/index.js";
+import { globalView } from "./views/global/index.js";
 import { infographicView } from "./views/infographic/index.js";
 import { periodicView } from "./views/periodic/index.js";
 import { quizView } from "./views/quiz/index.js";
@@ -24,6 +26,8 @@ const views: Partial<Record<TabId, ViewModule>> = {
   periodic: periodicView,
   tierlist: tierlistView,
   quiz: quizView,
+  calendar: calendarView,
+  global: globalView,
 };
 let mountedTab: TabId | null = null;
 
