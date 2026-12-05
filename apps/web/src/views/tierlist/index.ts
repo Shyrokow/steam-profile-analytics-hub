@@ -71,7 +71,7 @@ function openTierModal(g: ClientGame, state: AppState, onMoved: () => void): voi
   const tm = TIERS.find((t) => t.id === curTier) ?? TIERS[6]!;
   const totalH = state.games.reduce((s, x) => s + x.hours, 0);
   const pct = totalH > 0 ? ((g.hours / totalH) * 100).toFixed(2) : "0.00";
-  const clr = state.isCrt ? "#80FFB2" : g.color || "#38BDF8";
+  const clr = g.color || "#7C9CFF";
   const tagsHtml = g.tags.map((t) => `<span class="m-tag">#${esc(t)}</span>`).join("");
   const priceLabel = g.rating
     ? `★ ${g.rating}%`
@@ -249,7 +249,7 @@ function renderBoard(root: HTMLElement, state: AppState): void {
         const img = document.createElement("img");
         img.className = "tl-cov";
         img.loading = "lazy";
-        img.alt = g.shortName;
+        img.alt = "";
         attachCoverFallback(img, coverUrls(g.appid));
 
         const rateHtml = g.rating ? `<span class="tl-rate">★${Math.round(g.rating)}%</span>` : "";

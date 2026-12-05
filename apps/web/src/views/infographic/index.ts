@@ -46,6 +46,12 @@ let currentViewMode = "both";
 let currentRoot: HTMLElement | null = null;
 let currentState: AppState | null = null;
 
+type TableSortCol = "rank" | "name" | "genre" | "hours" | "tier" | "rating" | "price";
+let tableSortCol: TableSortCol = "hours";
+let tableSortDir: "asc" | "desc" = "desc";
+let tableSearch = "";
+let tableShowAll = false;
+
 let globeYaw = 0.4;
 let globePitch = 0.28;
 let globeVelYaw = 0.42;
@@ -208,7 +214,7 @@ function drawStar(
   ctx.restore();
 }
 
-function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isCrt: boolean): void {
+function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isLight: boolean): void {
   if (!cv) return;
   const rect = cv.getBoundingClientRect();
   if (rect.width < 20 || rect.height < 20) return;
@@ -230,19 +236,42 @@ function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isC
 
   const cx = W * 0.5;
   const cy = H * 0.5;
-  const R = Math.min(W, H) * 0.42;
-  const lineMain = isCrt ? "#80FFB2" : "#38BDF8";
-  const lineSec = isCrt ? "#56DC8D" : "#A855F7";
+  const R = Math.min(W, H) * 0.37;
+  const lineMain = isLight ? "#4F6BFF" : "#7C9CFF";
+  const lineSec = isLight ? "#0284C7" : "#38BDF8";
 
-  const halo = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.24);
-  halo.addColorStop(0, isCrt ? "rgba(109,245,164,0.22)" : "rgba(56,189,248,0.20)");
+  // Planet Earth outer atmospheric halo
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.42);
+  halo.addColorStop(0, isLight ? "rgba(79,107,255,0.20)" : "rgba(56,189,248,0.24)");
   halo.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(cx, cy, R * 1.24, 0, Math.PI * 2);
+  ctx.arc(cx, cy, R * 1.42, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = isCrt ? "#132219" : "#0D182F";
+  // Back orbital ellipse (Planet Earth signature)
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.58);
+  ctx.strokeStyle = isLight ? "rgba(79,107,255,0.22)" : "rgba(165,216,255,0.20)";
+  ctx.lineWidth = 1.1 * dpr;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R * 1.38, R * 0.44, 0, Math.PI, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Sphere core gradient
+  const core = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+  if (isLight) {
+    core.addColorStop(0, "#E0F2FE");
+    core.addColorStop(0.6, "#BFDBFE");
+    core.addColorStop(1, "#93C5FD");
+  } else {
+    core.addColorStop(0, "#173264");
+    core.addColorStop(0.65, "#0D1A36");
+    core.addColorStop(1, "#070C18");
+  }
+  ctx.fillStyle = core;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.fill();
@@ -253,8 +282,8 @@ function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isC
       const p2 = project3D(lat, ((s + 1) / 44) * Math.PI * 2, R, cx, cy);
       const z = (p1.z + p2.z) * 0.5;
       ctx.strokeStyle = lat === 0 ? lineMain : lineSec;
-      ctx.lineWidth = (z >= 0 ? (lat === 0 ? 1.5 : 1.0) : 0.6) * dpr;
-      ctx.globalAlpha = z >= 0 ? 0.45 + 0.48 * z : 0.15;
+      ctx.lineWidth = (z >= 0 ? (lat === 0 ? 1.4 : 0.95) : 0.55) * dpr;
+      ctx.globalAlpha = z >= 0 ? (isLight ? 0.32 + 0.38 * z : 0.38 + 0.44 * z) : 0.12;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
@@ -269,8 +298,8 @@ function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isC
       const p2 = project3D(-Math.PI / 2 + ((s + 1) / 32) * Math.PI, lon, R, cx, cy);
       const z = (p1.z + p2.z) * 0.5;
       ctx.strokeStyle = lineMain;
-      ctx.lineWidth = (z >= 0 ? 1.0 : 0.6) * dpr;
-      ctx.globalAlpha = z >= 0 ? 0.4 + 0.48 * z : 0.14;
+      ctx.lineWidth = (z >= 0 ? 0.95 : 0.55) * dpr;
+      ctx.globalAlpha = z >= 0 ? (isLight ? 0.28 + 0.36 * z : 0.34 + 0.42 * z) : 0.11;
       ctx.beginPath();
       ctx.moveTo(p1.x, p1.y);
       ctx.lineTo(p2.x, p2.y);
@@ -278,23 +307,31 @@ function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isC
     }
   }
 
-  ctx.globalAlpha = 0.95;
+  ctx.globalAlpha = 0.85;
   ctx.strokeStyle = lineMain;
-  ctx.lineWidth = 1.7 * dpr;
-  ctx.shadowColor = lineMain;
-  ctx.shadowBlur = 10 * dpr;
+  ctx.lineWidth = 1.4 * dpr;
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, Math.PI * 2);
   ctx.stroke();
-  ctx.shadowBlur = 0;
+
+  // Front orbital ellipse
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.58);
+  ctx.strokeStyle = isLight ? "rgba(79,107,255,0.44)" : "rgba(165,216,255,0.45)";
+  ctx.lineWidth = 1.2 * dpr;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R * 1.38, R * 0.44, 0, 0, Math.PI);
+  ctx.stroke();
+  ctx.restore();
 
   for (const st of globeStars) {
     const p = project3D(st.lat, st.lon, R * 0.96, cx, cy);
     if (p.z < -0.15) continue;
     const focus = hoveredGenreName === st.genre || activeGenreFilter === st.genre;
-    const tw = 0.72 + 0.28 * Math.sin(nowSec * 3.2 + st.phase);
+    const tw = 0.76 + 0.24 * Math.sin(nowSec * 3.0 + st.phase);
     const vis = Math.max(0, Math.min(1, (p.z + 0.15) / 0.85));
-    const clr = isCrt ? "#E8FFF1" : focus ? "#FFFFFF" : st.color;
+    const clr = focus ? (isLight ? "#1E293B" : "#FFFFFF") : st.color;
     drawStar(
       ctx,
       p.x,
@@ -307,7 +344,7 @@ function drawGlobe(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isC
   ctx.globalAlpha = 1;
 }
 
-function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isCrt: boolean): void {
+function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, isLight: boolean): void {
   if (!cv || top24.length === 0) return;
   const rect = cv.getBoundingClientRect();
   if (rect.width < 30 || rect.height < 30) return;
@@ -338,7 +375,7 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
 
   const ridgePts = top24.map((g, i) => {
     const u = i / n;
-    const breath = 1 + 0.014 * Math.sin(nowSec * 2.1 - i * 0.35);
+    const breath = 1 + 0.012 * Math.sin(nowSec * 2.1 - i * 0.35);
     return {
       x: padL + u * plotW,
       y: baseY - (normHeights[i] ?? 0.2) * specReveal * breath * plotH * 0.92,
@@ -346,7 +383,7 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
     };
   });
 
-  ctx.strokeStyle = isCrt ? "rgba(109,245,164,0.12)" : "rgba(56,189,248,0.11)";
+  ctx.strokeStyle = isLight ? "rgba(28,28,30,0.08)" : "rgba(255,255,255,0.08)";
   ctx.lineWidth = 1 * dpr;
   for (let g = 1; g <= 3; g++) {
     const gy = padT + (plotH * g) / 4;
@@ -356,11 +393,12 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
     ctx.stroke();
   }
 
+  const accentStroke = isLight ? "#4F6BFF" : "#7C9CFF";
   const firstPt = ridgePts[0];
   const lastPt = ridgePts[ridgePts.length - 1];
   if (firstPt && lastPt) {
     const grad = ctx.createLinearGradient(0, padT, 0, baseY);
-    grad.addColorStop(0, isCrt ? "rgba(109,245,164,0.16)" : "rgba(56,189,248,0.26)");
+    grad.addColorStop(0, isLight ? "rgba(79,107,255,0.18)" : "rgba(124,156,255,0.24)");
     grad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = grad;
     ctx.beginPath();
@@ -380,29 +418,27 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
     const y = baseY - curV * p.ridge * specReveal * plotH * 0.92;
     const shim = 0.55 + 0.45 * Math.sin(nowSec * p.sp + p.ph);
     const dScan = Math.abs(p.u - scanPos);
-    const boost = dScan < 0.06 ? (1 - dScan / 0.06) * 0.55 : 0;
-    ctx.fillStyle = isCrt ? "#9EFFC4" : g.color || "#38BDF8";
-    ctx.globalAlpha = dim ? 0.1 : 0.24 + 0.58 * curV * shim + boost;
+    const boost = dScan < 0.06 ? (1 - dScan / 0.06) * 0.45 : 0;
+    ctx.fillStyle = g.color || accentStroke;
+    ctx.globalAlpha = dim ? 0.08 : (isLight ? 0.18 + 0.46 * curV * shim : 0.22 + 0.52 * curV * shim) + boost;
     ctx.beginPath();
-    ctx.arc(x, y, (p.r + boost * 0.8) * dpr, 0, Math.PI * 2);
+    ctx.arc(x, y, (p.r + boost * 0.7) * dpr, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
 
   if (scanPos <= 1.02) {
     const sx = padL + scanPos * plotW;
-    const beam = ctx.createLinearGradient(sx - 26 * dpr, 0, sx + 4 * dpr, 0);
+    const beam = ctx.createLinearGradient(sx - 24 * dpr, 0, sx + 4 * dpr, 0);
     beam.addColorStop(0, "rgba(0,0,0,0)");
-    beam.addColorStop(1, isCrt ? "rgba(158,255,196,0.28)" : "rgba(56,189,248,0.26)");
+    beam.addColorStop(1, isLight ? "rgba(79,107,255,0.16)" : "rgba(124,156,255,0.22)");
     ctx.fillStyle = beam;
-    ctx.fillRect(sx - 26 * dpr, padT, 30 * dpr, plotH);
+    ctx.fillRect(sx - 24 * dpr, padT, 28 * dpr, plotH);
   }
 
   ctx.save();
-  ctx.strokeStyle = isCrt ? "#9EFFC4" : "#38BDF8";
-  ctx.lineWidth = 1.8 * dpr;
-  ctx.shadowColor = isCrt ? "#6DF5A4" : "#38BDF8";
-  ctx.shadowBlur = 9 * dpr;
+  ctx.strokeStyle = accentStroke;
+  ctx.lineWidth = 2 * dpr;
   ctx.beginPath();
   ridgePts.forEach((p, i) => {
     if (i === 0) ctx.moveTo(p.x, p.y);
@@ -415,11 +451,11 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
     const isH = idx === hoveredSpecIdx;
     const isM = !activeGenreFilter || p.g.genre === activeGenreFilter;
     if (idx < 5 || isH || (activeGenreFilter && isM)) {
-      const clr = isCrt ? "#E8FFF1" : p.g.color || "#38BDF8";
+      const clr = p.g.color || accentStroke;
       if (isH) {
-        ctx.strokeStyle = clr;
+        ctx.strokeStyle = accentStroke;
         ctx.lineWidth = 1.1 * dpr;
-        ctx.globalAlpha = 0.55;
+        ctx.globalAlpha = 0.5;
         ctx.setLineDash([4 * dpr, 3 * dpr]);
         ctx.beginPath();
         ctx.moveTo(p.x, padT);
@@ -429,17 +465,19 @@ function drawSpectrum(cv: HTMLCanvasElement | null, nowSec: number, dt: number, 
         ctx.globalAlpha = 1;
       }
       ctx.fillStyle = clr;
-      ctx.shadowColor = clr;
-      ctx.shadowBlur = (isH ? 14 : 6) * dpr;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, (isH ? 5.2 : 3.0) * dpr, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, (isH ? 5.2 : 3.2) * dpr, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
+      if (isH) {
+        ctx.strokeStyle = isLight ? "#FFFFFF" : "#141416";
+        ctx.lineWidth = 1.8 * dpr;
+        ctx.stroke();
+      }
     }
   });
 }
 
-function drawTiers(nowSec: number, isCrt: boolean): void {
+function drawTiers(nowSec: number, _isLight: boolean): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   for (const obj of tierCanvases) {
     const rect = obj.cv.getBoundingClientRect();
@@ -453,7 +491,7 @@ function drawTiers(nowSec: number, isCrt: boolean): void {
     const ctx = obj.cv.getContext("2d");
     if (!ctx) continue;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = isCrt ? "#9EFFC4" : obj.color;
+    ctx.fillStyle = obj.color;
     for (const p of obj.pts) {
       const wv = Math.sin(nowSec * p.sp + p.ph);
       const x = (0.03 + p.u * 0.94) * W + wv * 1.1 * dpr;
@@ -499,6 +537,107 @@ function toggleFilter(root: HTMLElement, gName: string | null): void {
   });
   root.querySelectorAll<HTMLElement>("#infChartGenres .inf-hbar").forEach((el) => {
     el.classList.toggle("active-f", el.dataset.genre === activeGenreFilter);
+  });
+  if (currentState) renderLibraryTable(root, currentState);
+}
+
+const TIER_ORDER: Record<string, number> = { S: 6, A: 5, B: 4, C: 3, D: 2, E: 1, F: 0 };
+
+function renderLibraryTable(root: HTMLElement, state: AppState): void {
+  const tbody = root.querySelector<HTMLElement>("#infTableBody");
+  const countEl = root.querySelector<HTMLElement>("#infTableCount");
+  const moreBtn = root.querySelector<HTMLButtonElement>("#infTableMore");
+  if (!tbody) return;
+
+  const reg = getRegionConfig();
+  const q = tableSearch.trim().toLowerCase();
+  const filtered = state.games.filter((g) => {
+    if (activeGenreFilter && g.genre !== activeGenreFilter) return false;
+    if (q && !g.name.toLowerCase().includes(q) && !g.genre.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    const dir = tableSortDir === "asc" ? 1 : -1;
+    switch (tableSortCol) {
+      case "rank":
+        return (a.rank - b.rank) * dir;
+      case "name":
+        return a.name.localeCompare(b.name, "ru") * dir;
+      case "genre":
+        return a.genre.localeCompare(b.genre, "ru") * dir;
+      case "hours":
+        return (a.hours - b.hours) * dir;
+      case "tier":
+        return ((TIER_ORDER[a.tier] ?? 0) - (TIER_ORDER[b.tier] ?? 0)) * dir;
+      case "rating":
+        return ((a.rating ?? -1) - (b.rating ?? -1)) * dir;
+      case "price":
+        return ((a.price ?? -1) - (b.price ?? -1)) * dir;
+    }
+  });
+
+  const limit = tableShowAll ? sorted.length : Math.min(25, sorted.length);
+  const visible = sorted.slice(0, limit);
+
+  if (countEl) {
+    countEl.textContent = `Показано ${visible.length} из ${filtered.length} игр`;
+  }
+  if (moreBtn) {
+    if (sorted.length <= 25) {
+      moreBtn.classList.add("hidden");
+    } else {
+      moreBtn.classList.remove("hidden");
+      moreBtn.textContent = tableShowAll ? "Свернуть до Топ-25" : `Показать все (${sorted.length})`;
+    }
+  }
+
+  root.querySelectorAll<HTMLElement>("#infLibTable thead th[data-col]").forEach((th) => {
+    const col = th.dataset.col as TableSortCol | undefined;
+    const isAct = col === tableSortCol;
+    th.classList.toggle("dt-col-active", isAct);
+    const ico = th.querySelector(".dt-sort-ico");
+    if (ico) ico.textContent = isAct ? (tableSortDir === "asc" ? "↑" : "↓") : "↕";
+  });
+
+  const cCls = (col: TableSortCol, extra = ""): string =>
+    `${extra}${tableSortCol === col ? " dt-col-active" : ""}`.trim();
+
+  if (visible.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="dt-empty">Игры по текущему фильтру не найдены</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = visible
+    .map((g) => {
+      const priceTxt =
+        g.price === null ? "—" : g.price === 0 ? "Free" : fmtMoney(g.price, reg);
+      const ratingTxt = g.rating !== null ? `${g.rating}%` : "—";
+      return `
+        <tr class="dt-row-clickable" data-appid="${g.appid}">
+          <td class="${cCls("rank", "dt-num dt-muted")}">${g.rank}</td>
+          <td class="${cCls("name")}">
+            <div class="dt-game-cell">
+              <img class="dt-thumb" src="${headerUrl(g.appid)}" alt="" loading="lazy">
+              <span class="dt-game-name">${esc(g.name)}</span>
+            </div>
+          </td>
+          <td class="${cCls("genre")}">
+            <span class="dt-chip"><span class="dt-chip-dot" style="background:${g.color}"></span>${esc(g.genre)}</span>
+          </td>
+          <td class="${cCls("hours", "dt-num")}">${g.mins > 0 ? `${fmtNum(g.hours, 1)} ч` : "0 ч"}</td>
+          <td class="${cCls("tier", "dt-num")}">${esc(g.tier)}</td>
+          <td class="${cCls("rating", "dt-num dt-muted")}">${ratingTxt}</td>
+          <td class="${cCls("price", "dt-num")}">${esc(priceTxt)}</td>
+        </tr>`;
+    })
+    .join("");
+
+  tbody.querySelectorAll<HTMLElement>("tr[data-appid]").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      const gm = state.games.find((x) => x.appid === Number(tr.dataset.appid));
+      if (gm) openGameModal(gm);
+    });
   });
 }
 
@@ -693,6 +832,7 @@ function renderDynamicSections(root: HTMLElement, state: AppState): void {
   }
 
   animateBars(root);
+  renderLibraryTable(root, state);
 }
 
 export const infographicView: ViewModule = {
@@ -714,29 +854,29 @@ export const infographicView: ViewModule = {
     root.innerHTML = `
       <div class="inf-subbar">
         <div class="inf-grp">
-          <button type="button" class="inf-btn active" data-imode="both">⚡ Всё вместе</button>
-          <button type="button" class="inf-btn" data-imode="dossier">📟 Только Досье</button>
-          <button type="button" class="inf-btn" data-imode="dashboard">📊 Только Дашборд</button>
+          <button type="button" class="inf-btn active" data-imode="both">Всё вместе</button>
+          <button type="button" class="inf-btn" data-imode="dossier">Досье и 3D-планета</button>
+          <button type="button" class="inf-btn" data-imode="dashboard">Дашборд и таблица</button>
           <span id="infFilterPill" class="inf-filter-pill">
             <span id="infFilterTxt"></span>
-            <button type="button" id="infClearF" class="inf-btn" style="padding:3px 8px;font-size:11px">✕</button>
+            <button type="button" id="infClearF" class="inf-btn" style="height:24px;padding:0 8px;font-size:11px">✕</button>
           </span>
         </div>
         <div class="inf-grp">
           <select id="infRegion" class="inf-select" title="Регион магазина и валюта">${regionOpts}</select>
-          <button type="button" id="infAnimBtn" class="inf-btn">⏸ Анимация: ВКЛ</button>
+          <button type="button" id="infAnimBtn" class="inf-btn">Анимация: ВКЛ</button>
         </div>
       </div>
 
       <section id="infSecDos" class="inf-dossier">
         <div class="inf-head-row">
-          <div class="inf-card inf-head-pill"><span>ПРОЕКТ # ${esc(projNum)}</span><span class="inf-head-sub">STEAMID ${esc(state.steamId)}</span></div>
-          <div class="inf-card inf-head-pill"><span>/// ${esc(state.nickname.toUpperCase())}</span><span class="inf-head-sub">INTERACTIVE DOSSIER</span></div>
+          <div class="inf-card inf-head-pill"><span>Профиль #${esc(projNum)}</span><span class="inf-head-sub">STEAMID ${esc(state.steamId)}</span></div>
+          <div class="inf-card inf-head-pill"><span>${esc(state.nickname)}</span><span class="inf-head-sub">Интерактивное досье</span></div>
         </div>
 
         <div class="inf-vis-row">
           <div class="inf-card inf-spec-card">
-            <div class="inf-micro"><span>// СПЕКТР НАИГРАННЫХ ЧАСОВ (ТОП-24)</span><span style="opacity:0.75;font-size:9.5px">НАВЕДИ • КЛИК = КАРТОЧКА</span></div>
+            <div class="inf-micro"><span>Спектр наигранных часов (Топ-24)</span><span class="inf-micro-hint">Наведите или кликните</span></div>
             <div class="inf-spec-stage">
               <canvas id="infSpecCv"></canvas>
               <div id="infTop5" class="inf-top5"></div>
@@ -749,8 +889,8 @@ export const infographicView: ViewModule = {
 
           <div class="inf-card inf-globe-card">
             <div class="inf-globe-grid">
-              <div><div class="inf-areal-title">АРЕАЛ<br>ЖАНРОВ</div><div id="infAreal"></div></div>
-              <div class="inf-globe-stage"><canvas id="infGlobeCv"></canvas><div class="inf-globe-hint">↻ тяни мышкой</div></div>
+              <div><div class="inf-areal-title">Планета<br>жанров</div><div id="infAreal"></div></div>
+              <div class="inf-globe-stage"><canvas id="infGlobeCv"></canvas><div class="inf-globe-hint">↻ вращайте мышкой</div></div>
             </div>
             <div class="inf-ruler"><div class="inf-ruler-lbl"><span>S</span><span>F</span></div><div class="inf-ruler-ticks"></div></div>
           </div>
@@ -763,7 +903,7 @@ export const infographicView: ViewModule = {
               <div class="inf-lvl">LVL ${Math.min(99, Math.floor(m.totalHours / 60))}</div>
             </div>
             <div class="inf-card inf-tm-card">
-              <div class="inf-micro" style="justify-content:center;margin-bottom:2px"><span>// МАТРИЦА ТИРОВ</span></div>
+              <div class="inf-micro" style="justify-content:center;margin-bottom:2px"><span>Матрица тиров</span></div>
               <div id="infTmList" class="inf-tm-list"></div>
             </div>
           </div>
@@ -775,7 +915,7 @@ export const infographicView: ViewModule = {
         <div class="inf-foot-row">
           <div class="inf-card inf-dots-card">
             <div id="infDots" class="inf-dots"></div>
-            <div style="font-size:10px;color:var(--text-sub);font-weight:700">АКТИВНОСТЬ: ${m.playedCount} / ${m.totalGames} (${((m.playedCount / Math.max(m.totalGames, 1)) * 100).toFixed(1)}%)</div>
+            <div style="font-size:11px;color:var(--text-secondary);font-weight:600">Активность: ${m.playedCount} / ${m.totalGames} (${((m.playedCount / Math.max(m.totalGames, 1)) * 100).toFixed(1)}%)</div>
           </div>
           <div class="inf-card inf-bc-card"><div id="infBc" class="inf-bc-bars"></div></div>
         </div>
@@ -784,10 +924,44 @@ export const infographicView: ViewModule = {
       <section id="infSecDash" class="inf-dash">
         <div id="infKpiGrid" class="inf-kpi-grid"></div>
         <div class="inf-charts">
-          <div class="inf-panel" style="--p-clr:#38BDF8"><div class="inf-pt">ЛЮБИМЫЕ ЖАНРЫ ПО ЧАСАМ</div><div class="inf-ps">Топ-9 жанров • клик фильтрует спектр</div><div id="infChartGenres" class="inf-hbars"></div></div>
-          <div class="inf-panel" style="--p-clr:#F43F5E"><div class="inf-pt">ТОП-12 ИГР ПРОФИЛЯ</div><div class="inf-ps">Клик по игре открывает карточку</div><div id="infChartTop12" class="inf-hbars"></div></div>
-          <div class="inf-panel" style="--p-clr:#A855F7"><div class="inf-pt">КАТЕГОРИИ АКТИВНОСТИ (ПАРЕТО)</div><div class="inf-ps">Наведите на кольцо или строку</div><div class="inf-pareto"><div class="inf-donut"><svg id="infParetoSvg" viewBox="0 0 200 200"></svg><div class="inf-dctr"><div id="infDBig" class="inf-dbig"></div><div id="infDSub" class="inf-dsub"></div></div></div><div id="infParetoLeg" class="inf-pleg"></div></div></div>
-          <div class="inf-panel" style="--p-clr:#34D399"><div class="inf-pt">БИБЛИОТЕКА ПО ЖАНРАМ: ЗАПУЩЕНО VS БЭКЛОГ</div><div class="inf-ps">Яркий = запущено, тёмный = 0 ч</div><div id="infChartBacklog" class="inf-hbars"></div></div>
+          <div class="inf-panel"><div class="inf-pt">Любимые жанры по часам</div><div class="inf-ps">Топ-9 жанров • клик фильтрует спектр и таблицу</div><div id="infChartGenres" class="inf-hbars"></div></div>
+          <div class="inf-panel"><div class="inf-pt">Топ-12 игр профиля</div><div class="inf-ps">Клик по строке открывает карточку игры</div><div id="infChartTop12" class="inf-hbars"></div></div>
+          <div class="inf-panel"><div class="inf-pt">Категории активности (Парето)</div><div class="inf-ps">Наведите на кольцо или категорию</div><div class="inf-pareto"><div class="inf-donut"><svg id="infParetoSvg" viewBox="0 0 200 200"></svg><div class="inf-dctr"><div id="infDBig" class="inf-dbig"></div><div id="infDSub" class="inf-dsub"></div></div></div><div id="infParetoLeg" class="inf-pleg"></div></div></div>
+          <div class="inf-panel"><div class="inf-pt">Запущено vs Бэклог по жанрам</div><div class="inf-ps">Цветной сегмент — запущено, нейтральный — 0 ч</div><div id="infChartBacklog" class="inf-hbars"></div></div>
+        </div>
+
+        <div class="dt-card">
+          <div class="dt-header">
+            <div class="dt-title-wrap">
+              <div class="dt-title">Библиотека игр</div>
+              <div class="dt-subtitle">Нажмите на заголовок колонки для сортировки или на строку для деталей</div>
+            </div>
+            <button type="button" id="infTableMore" class="inf-btn hidden">Показать все</button>
+          </div>
+          <div class="dt-toolbar">
+            <div class="dt-toolbar-left">
+              <input id="infTableSearch" type="search" class="dt-search" placeholder="Поиск по названию или жанру..." aria-label="Поиск игр в таблице">
+            </div>
+            <div class="dt-toolbar-right">
+              <span id="infTableCount" class="dt-count"></span>
+            </div>
+          </div>
+          <div class="dt-wrap">
+            <table id="infLibTable" class="dt-table">
+              <thead>
+                <tr>
+                  <th class="dt-th-num" data-col="rank"><button type="button" class="dt-sort-btn"><span>#</span><span class="dt-sort-ico">↕</span></button></th>
+                  <th data-col="name"><button type="button" class="dt-sort-btn"><span>Игра</span><span class="dt-sort-ico">↕</span></button></th>
+                  <th data-col="genre"><button type="button" class="dt-sort-btn"><span>Жанр</span><span class="dt-sort-ico">↕</span></button></th>
+                  <th class="dt-th-num dt-col-active" data-col="hours"><button type="button" class="dt-sort-btn"><span>Часы</span><span class="dt-sort-ico">↓</span></button></th>
+                  <th class="dt-th-num" data-col="tier"><button type="button" class="dt-sort-btn"><span>Тир</span><span class="dt-sort-ico">↕</span></button></th>
+                  <th class="dt-th-num" data-col="rating"><button type="button" class="dt-sort-btn"><span>Рейтинг</span><span class="dt-sort-ico">↕</span></button></th>
+                  <th class="dt-th-num" data-col="price"><button type="button" class="dt-sort-btn"><span>Цена</span><span class="dt-sort-ico">↕</span></button></th>
+                </tr>
+              </thead>
+              <tbody id="infTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     `;
@@ -797,6 +971,34 @@ export const infographicView: ViewModule = {
       regSel.value = getRegionConfig().id;
       regSel.addEventListener("change", () => setRegion(regSel.value as RegionId));
     }
+
+    const searchEl = root.querySelector<HTMLInputElement>("#infTableSearch");
+    if (searchEl) {
+      searchEl.value = tableSearch;
+      searchEl.addEventListener("input", () => {
+        tableSearch = searchEl.value;
+        if (currentState) renderLibraryTable(root, currentState);
+      });
+    }
+
+    root.querySelector<HTMLButtonElement>("#infTableMore")?.addEventListener("click", () => {
+      tableShowAll = !tableShowAll;
+      if (currentState) renderLibraryTable(root, currentState);
+    });
+
+    root.querySelectorAll<HTMLElement>("#infLibTable thead th[data-col]").forEach((th) => {
+      th.querySelector("button")?.addEventListener("click", () => {
+        const col = th.dataset.col as TableSortCol | undefined;
+        if (!col) return;
+        if (tableSortCol === col) {
+          tableSortDir = tableSortDir === "asc" ? "desc" : "asc";
+        } else {
+          tableSortCol = col;
+          tableSortDir = col === "name" || col === "genre" || col === "rank" ? "asc" : "desc";
+        }
+        if (currentState) renderLibraryTable(root, currentState);
+      });
+    });
 
     const avIn = root.querySelector<HTMLElement>("#infAvIn");
     if (avIn) {
@@ -981,10 +1183,10 @@ export const infographicView: ViewModule = {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       const sec = ts / 1000;
-      const isCrt = Boolean(currentState?.isCrt);
-      drawGlobe(globeCv, sec, dt, isCrt);
-      drawSpectrum(specCv, sec, dt, isCrt);
-      if (animRunning) drawTiers(sec, isCrt);
+      const isLight = currentState?.theme === "light";
+      drawGlobe(globeCv, sec, dt, isLight);
+      drawSpectrum(specCv, sec, dt, isLight);
+      if (animRunning) drawTiers(sec, isLight);
       rafId = requestAnimationFrame(loop);
     }
     rafId = requestAnimationFrame(loop);
@@ -1000,10 +1202,10 @@ export const infographicView: ViewModule = {
     if (currentRoot) renderDynamicSections(currentRoot, state);
   },
 
-  onThemeChange(isCrt) {
+  onThemeChange(theme) {
     specReveal = 0.25;
     if (currentRoot) {
-      drawTiers(performance.now() / 1000, isCrt);
+      drawTiers(performance.now() / 1000, theme === "light");
       animateBars(currentRoot);
     }
   },

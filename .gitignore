@@ -26,3 +26,6 @@ Thumbs.db
 
 # Heavy binary docs (keep markdown in docs/ instead)
 *.pdf
+
+# Local third-party agent skills (~38 MB of assets/scripts; installed locally per developer)
+.agents/skills/

@@ -121,3 +121,13 @@
 * Обновлена документация (`README.md` с инструкцией по сборке Docker и чек-листом деплоя, `docs/CHANGELOG.md`).
 * Удалены устаревшие исходники v1 из корня (`index.html`, `style.css`, `core.js`, `worker.js`, `views/` — сохранены в бэкап-коммите `6d30a37`).
 * Проверка: `pnpm build`, `pnpm typecheck` (0 ошибок), `pnpm test` (`15/15 passed`).
+
+---
+
+## Редизайн фронтенда v2.1 — Единая дизайн-система Dark & Light (5 этапов)
+* **Этап 1 (`feat/web-stage1-design-system`)**: Создана единая система семантических токенов [tokens.css](file:///c:/Users/Stefan/Desktop/Projects/site/apps/web/src/styles/tokens.css) с темами **Dark** (по умолчанию) и **Light** (синтез Snow Dashboard, Wanted Design System, Planet Earth и Data Table). Удалён устаревший CRT-стиль (`crt.css`), `appStore` переведён на `theme: "dark" | "light"` с сохранением в `localStorage`. Подключены шрифты `Inter`, `Space Grotesk`, `JetBrains Mono` и микроинтеракции (`emil-design-eng`).
+* **Этап 2 (`feat/web-stage2-shell-planet`)**: Пересобран каркас приложения (`apps/web/index.html`, `main.css`, `main.ts`) — фиксированный левый сайдбар с 8 разделами, линейными SVG-иконками, мобильным drawer и sticky topbar с хлебными крошками. Добавлен новый стартовый экран с интерактивной орбитальной 3D-планетой (`apps/web/src/ui/welcomePlanet.ts`), адаптированной под Dark и Light.
+* **Этап 3 (`feat/web-stage3-tables-infographic`)**: Создана переиспользуемая система таблиц `apps/web/src/styles/data-table.css` (поиск, счётчик строк, сортировка с подсветкой активной колонки, `tabular-nums`). Переработан раздел «Инфографика»: пастельные KPI-плитки, орбитальная 3D-планета жанров с адаптацией всех Canvas-графиков под Dark/Light и сортируемая таблица «Библиотека игр».
+* **Этап 4 (`feat/web-stage4-all-views`)**: Все оставшиеся 7 аналитических модулей (`periodic`, `tierlist`, `inventory`, `global`, `calendar`, `quiz`, `recommend`) переведены на единую дизайн-систему Dark & Light с полным сохранением функциональности.
+* **Этап 5 (`feat/web-stage5-audit-polish`)**: Проведён визуальный и адаптивный аудит во встроенном браузере (Desktop `1440×900` и Mobile `390×844`, Dark и Light, 0 ошибок в консоли). Исправлено горизонтальное переполнение календаря на мобильных, эллипсис длинных жанров, выравнивание KPI-заголовков, fallback обложек в тир-листе и длина плейсхолдеров.
+* Проверка: `pnpm build`, `pnpm typecheck` (0 ошибок), `pnpm test` (`15/15 passed`).

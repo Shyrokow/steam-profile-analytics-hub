@@ -1,137 +1,189 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Steam Profile Analytics Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 </head>
-<body class="theme-crt">
-  <div class="hub-shell">
-    <header class="hub-header">
-      <div class="hub-brand">
-        <div id="hubAvatar" class="hub-avatar" title="Профиль Steam">S</div>
-        <div class="hub-brand-text">
-          <div class="hub-eyebrow">STEAM HUB // v2 ONLINE</div>
-          <div id="hubTitle" class="hub-title">Steam Analytics</div>
-        </div>
+<body>
+  <div class="app-layout">
+    <!-- Left Sidebar Navigation (Snow Dashboard + Wanted Design System) -->
+    <aside id="appSidebar" class="app-sidebar" aria-label="Навигация по разделам">
+      <div class="sidebar-top">
+        <button type="button" id="hubBrandBtn" class="sidebar-brand" title="Вернуться на главную">
+          <div id="hubAvatar" class="hub-avatar" aria-hidden="true">S</div>
+          <div class="hub-brand-text">
+            <div id="hubTitle" class="hub-title">Steam Analytics</div>
+            <div id="hubSubtitle" class="hub-subtitle">Профиль не выбран</div>
+          </div>
+        </button>
+        <button type="button" id="btnCloseSidebar" class="sidebar-close-btn" aria-label="Закрыть меню">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
 
-      <form id="profileForm" class="hub-search-form" autocomplete="off">
-        <input
-          id="steamInput"
-          type="text"
-          class="hub-input"
-          placeholder="SteamID64, ник или ссылка на профиль..."
-          aria-label="SteamID64 или ссылка на профиль"
-        >
-        <button type="submit" id="btnLoadProfile" class="hub-btn hub-btn-primary">Загрузить</button>
-      </form>
+      <nav class="sidebar-nav" aria-label="Разделы аналитики">
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">Обзор</div>
+          <button type="button" class="sidebar-nav-item hub-tab active" data-tab="infographic" data-label="Инфографика">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+            <span class="nav-label">Инфографика</span>
+          </button>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="global" data-label="Мировой рейтинг">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 5-6"/></svg>
+            <span class="nav-label">Мировой рейтинг</span>
+          </button>
+        </div>
 
-      <nav id="hubNavDropdown" class="hub-nav-dropdown" aria-label="Разделы">
-        <button type="button" id="hubNavTrigger" class="hub-nav-trigger" aria-haspopup="true" aria-expanded="false">
-          <span id="hubNavLabel">📊 Инфографика</span>
-          <span class="hub-nav-caret">▼</span>
-        </button>
-        <div id="hubNavMenu" class="hub-nav-menu" role="menu">
-          <button type="button" class="hub-menu-item hub-tab active" data-tab="infographic" data-label="📊 Инфографика" role="menuitem">
-            <span class="hub-mi-ico">📊</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Инфографика</span>
-              <span class="hub-mi-sub">3D-планета жанров, спектр и графики</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">Коллекция</div>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="periodic" data-label="Таблица Менделеева">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="nav-label">Таблица Менделеева</span>
           </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="periodic" data-label="⚗️ Таблица" role="menuitem">
-            <span class="hub-mi-ico">⚗️</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Таблица Менделеева</span>
-              <span class="hub-mi-sub">Игры как элементы + 3D-атом</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="tierlist" data-label="Тир-лист S → F">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/><circle cx="19" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+            <span class="nav-label">Тир-лист S → F</span>
           </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="tierlist" data-label="🏆 Тир-лист" role="menuitem">
-            <span class="hub-mi-ico">🏆</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Тир-лист S → F</span>
-              <span class="hub-mi-sub">Ранжирование и Drag &amp; Drop</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="inventory" data-label="Инвентарь и стоимость">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+            <span class="nav-label">Инвентарь и стоимость</span>
           </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="quiz" data-label="🎲 Квиз" role="menuitem">
-            <span class="hub-mi-ico">🎲</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Квиз по профилю</span>
-              <span class="hub-mi-sub">Вопросы по отзывам, кадрам и тегам</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-group-label">Исследование</div>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="calendar" data-label="Календарь истории">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            <span class="nav-label">Календарь истории</span>
           </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="calendar" data-label="📅 Календарь" role="menuitem">
-            <span class="hub-mi-ico">📅</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Календарь истории</span>
-              <span class="hub-mi-sub">Тепловая карта по годам и ачивкам</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="quiz" data-label="Квиз по профилю">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2.1-2.3 3.6"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+            <span class="nav-label">Квиз по профилю</span>
           </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="global" data-label="🌍 Рейтинг" role="menuitem">
-            <span class="hub-mi-ico">🌍</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Мировой рейтинг</span>
-              <span class="hub-mi-sub">Перцентиль по часам и достижениям</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
-          </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="inventory" data-label="🎒 Инвентарь" role="menuitem">
-            <span class="hub-mi-ico">🎒</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Инвентарь и стоимость</span>
-              <span class="hub-mi-sub">Полная цена аккаунта и скинов (₴)</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
-          </button>
-          <button type="button" class="hub-menu-item hub-tab" data-tab="recommend" data-label="🎯 Рекомендации" role="menuitem">
-            <span class="hub-mi-ico">🎯</span>
-            <span class="hub-mi-txt">
-              <span class="hub-mi-title">Умные рекомендации</span>
-              <span class="hub-mi-sub">Подбор новых игр по тегам и студиям</span>
-            </span>
-            <span class="hub-mi-check">✓</span>
+          <button type="button" class="sidebar-nav-item hub-tab" data-tab="recommend" data-label="Умные рекомендации">
+            <svg class="nav-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/></svg>
+            <span class="nav-label">Умные рекомендации</span>
           </button>
         </div>
       </nav>
 
-      <div class="hub-actions">
-        <button type="button" id="btnShareLink" class="hub-btn hidden" title="Скопировать ссылку на профиль">🔗</button>
-        <button type="button" id="btnThemeToggle" class="hub-btn hub-btn-theme" title="Переключить стиль">🎨 Стандарт</button>
+      <div class="sidebar-footer">
+        <div id="sidebarProfileStats" class="sidebar-stats hidden">
+          <div class="sidebar-stat">
+            <span class="sidebar-stat-l">Игр</span>
+            <span id="sidebarGamesCount" class="sidebar-stat-v tabular-nums">0</span>
+          </div>
+          <div class="sidebar-stat">
+            <span class="sidebar-stat-l">Часов</span>
+            <span id="sidebarHoursCount" class="sidebar-stat-v tabular-nums">0</span>
+          </div>
+        </div>
+        <div class="sidebar-version">Steam Hub • v2.0</div>
       </div>
-    </header>
+    </aside>
 
-    <div id="statusBar" class="hub-status hidden">
-      <span id="statusText" class="status-text">Загрузка...</span>
-      <div class="status-track"><div id="statusFill" class="status-fill"></div></div>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Workspace Area -->
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-left">
+          <button type="button" id="btnMobileNav" class="topbar-icon-btn" aria-label="Открыть навигацию" aria-expanded="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-breadcrumbs" aria-label="Текущий раздел">
+            <span class="crumb-root">Steam Hub</span>
+            <span class="crumb-sep" aria-hidden="true">/</span>
+            <span id="topbarBreadcrumb" class="crumb-current">Главная</span>
+          </div>
+        </div>
+
+        <form id="profileForm" class="hub-search-form" autocomplete="off">
+          <div class="search-input-wrap">
+            <svg class="search-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input
+              id="steamInput"
+              type="text"
+              class="hub-input hub-input--search"
+              placeholder="SteamID64, ник или ссылка..."
+              aria-label="SteamID64 или ссылка на профиль"
+            >
+          </div>
+          <button type="submit" id="btnLoadProfile" class="hub-btn hub-btn-primary">Загрузить</button>
+        </form>
+
+        <div class="hub-actions">
+          <button type="button" id="btnShareLink" class="hub-btn hub-btn-icon hidden" title="Скопировать ссылку на профиль" aria-label="Скопировать ссылку на профиль">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </button>
+          <button type="button" id="btnThemeToggle" class="hub-btn hub-btn-theme" title="Переключить тему"></button>
+        </div>
+      </header>
+
+      <div class="app-content">
+        <div id="statusBar" class="hub-status hidden">
+          <span id="statusText" class="status-text">Загрузка...</span>
+          <div class="status-track"><div id="statusFill" class="status-fill"></div></div>
+        </div>
+
+        <div id="errorBanner" class="hub-error hidden"></div>
+
+        <!-- Planet Earth Inspired Welcome Hero -->
+        <section id="welcomeScreen" class="welcome-hero">
+          <div class="welcome-hero-inner">
+            <div class="welcome-planet-stage">
+              <canvas id="welcomePlanetCanvas" class="welcome-planet-canvas" width="380" height="380" aria-label="Интерактивная 3D-планета библиотеки Steam"></canvas>
+            </div>
+
+            <div class="welcome-copy">
+              <h1>Вся аналитика вашего Steam в одной орбите</h1>
+              <p class="welcome-desc">
+                Введите 17-значный <b>SteamID64</b>, короткий ник или ссылку на профиль.
+                Откройте в приватности Steam разделы <i>«Сведения об играх»</i> и <i>«Инвентарь»</i> — и получите полную картину библиотеки за секунды.
+              </p>
+
+              <form id="heroProfileForm" class="welcome-search-form" autocomplete="off">
+                <input
+                  id="heroSteamInput"
+                  type="text"
+                  class="hub-input welcome-search-input"
+                  placeholder="SteamID64, ник или ссылка на профиль..."
+                  aria-label="Введите SteamID64 или ссылку"
+                >
+                <button type="submit" id="btnHeroLoad" class="hub-btn hub-btn-primary welcome-search-btn">Открыть профиль</button>
+              </form>
+
+              <div id="quickActions" class="welcome-quick"></div>
+            </div>
+          </div>
+
+          <div class="welcome-telemetry">
+            <div class="telemetry-item">
+              <div class="telemetry-label">Модулей аналитики</div>
+              <div class="telemetry-value tabular-nums">8 разделов</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">3D-визуализация</div>
+              <div class="telemetry-value">Планета жанров и Атом</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">Оценка аккаунта</div>
+              <div class="telemetry-value">Игры и скины (₴ / $ / €)</div>
+            </div>
+            <div class="telemetry-item">
+              <div class="telemetry-label">Хранение данных</div>
+              <div class="telemetry-value">PostgreSQL + Redis + IDB</div>
+            </div>
+          </div>
+        </section>
+
+        <main id="viewRoot" class="view-root hidden"></main>
+      </div>
     </div>
-
-    <div id="errorBanner" class="hub-error hidden"></div>
-
-    <section id="welcomeScreen" class="welcome-panel">
-      <div class="welcome-badge">NODE.JS + POSTGRESQL + REDIS • VITE + TYPESCRIPT</div>
-      <h1>Аналитика любого профиля Steam в одном окне</h1>
-      <p class="welcome-desc">
-        Вставьте 17-значный <b>SteamID64</b>, короткий ник (vanity URL) или ссылку на профиль Steam в поле выше.
-        В настройках приватности Steam разделы <i>«Сведения об играх»</i> и <i>«Инвентарь»</i> должны быть открыты для всех.
-      </p>
-
-      <div class="welcome-features">
-        <div class="wf-card"><div class="wf-ico">📊</div><div class="wf-t">Инфографика</div><div class="wf-s">3D-планета жанров, спектр Топ-24 и 4 графика</div></div>
-        <div class="wf-card"><div class="wf-ico">⚗️</div><div class="wf-t">Таблица и Тир-лист</div><div class="wf-s">Элементы Менделеева с 3D-атомом и Drag &amp; Drop</div></div>
-        <div class="wf-card"><div class="wf-ico">📅</div><div class="wf-t">Календарь и Квиз</div><div class="wf-s">История по годам и квиз по отзывам Steam</div></div>
-        <div class="wf-card"><div class="wf-ico">🎒</div><div class="wf-t">Инвентарь и Подбор</div><div class="wf-s">Оценка скинов и умные рекомендации игр</div></div>
-      </div>
-
-      <div id="quickActions" class="welcome-quick"></div>
-    </section>
-
-    <main id="viewRoot" class="view-root hidden"></main>
   </div>
 
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">

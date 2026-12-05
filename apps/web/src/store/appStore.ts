@@ -16,7 +16,7 @@ import { idbGet, idbSet } from "../storage/idbCache.js";
 import { formatPlaytime } from "../utils/format.js";
 import type { TabId } from "../views/types.js";
 
-const THEME_KEY = "steam_hub_theme_v1";
+const THEME_KEY = "steam_hub_theme_v2";
 const LAST_ID_KEY = "steam_hub_last_id_v1";
 const REGION_KEY = "steam_hub_region_v1";
 const META_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -70,6 +70,8 @@ export interface StatusInfo {
   pct: number;
 }
 
+export type ThemeMode = "dark" | "light";
+
 export interface AppState {
   steamId: string;
   nickname: string;
@@ -78,7 +80,7 @@ export interface AppState {
   region: RegionId;
   games: ClientGame[];
   genres: ClientGenreStat[];
-  isCrt: boolean;
+  theme: ThemeMode;
   activeTab: TabId;
   metaLoaded: number;
   metaTotal: number;
@@ -91,7 +93,7 @@ export type StoreEvent =
   | { type: "profile_loaded" }
   | { type: "data_updated" }
   | { type: "region_changed"; region: RegionConfig }
-  | { type: "theme_changed"; isCrt: boolean }
+  | { type: "theme_changed"; theme: ThemeMode }
   | { type: "tab_changed"; tab: TabId }
   | { type: "ui_changed" };
 
@@ -109,7 +111,7 @@ export const appState: AppState = {
   region: "ua",
   games: [],
   genres: [],
-  isCrt: true,
+  theme: "dark",
   activeTab: "infographic",
   metaLoaded: 0,
   metaTotal: 0,
@@ -142,7 +144,7 @@ export function getLastSavedSteamId(): string {
 export function initSavedPreferences(): void {
   try {
     const savedTheme = localStorage.getItem(THEME_KEY);
-    appState.isCrt = savedTheme ? savedTheme === "crt" : true;
+    appState.theme = savedTheme === "light" ? "light" : "dark";
     const savedRegion = localStorage.getItem(REGION_KEY) as RegionId | null;
     if (savedRegion && savedRegion in REGIONS) appState.region = savedRegion;
   } catch {
@@ -422,14 +424,14 @@ export function setRegion(regionId: RegionId): void {
   }
 }
 
-export function setTheme(isCrt: boolean): void {
-  appState.isCrt = isCrt;
+export function setTheme(theme: ThemeMode): void {
+  appState.theme = theme;
   try {
-    localStorage.setItem(THEME_KEY, isCrt ? "crt" : "standard");
+    localStorage.setItem(THEME_KEY, theme);
   } catch {
     // ignore
   }
-  emit({ type: "theme_changed", isCrt });
+  emit({ type: "theme_changed", theme });
 }
 
 export function setActiveTab(tab: TabId): void {

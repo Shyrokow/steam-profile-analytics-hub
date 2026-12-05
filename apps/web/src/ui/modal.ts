@@ -13,8 +13,8 @@ export function openGameModal(g: ClientGame): void {
 
   const totalH = appState.games.reduce((s, x) => s + x.hours, 0);
   const pct = totalH > 0 ? ((g.hours / totalH) * 100).toFixed(2) : "0.00";
-  const clr = appState.isCrt ? "#80FFB2" : g.color || "#38BDF8";
-  modalCard.style.borderColor = clr;
+  const clr = g.color || "var(--accent-primary)";
+  modalCard.style.borderColor = "";
 
   const tagsHtml = g.tags.slice(0, 8).map((t) => `<span class="m-tag">#${esc(t)}</span>`).join("");
   const priceOrRating = g.rating

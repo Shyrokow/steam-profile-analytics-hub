@@ -84,7 +84,7 @@ function openElementModal(g: ClientGame, state: AppState): void {
 
   const totalH = state.games.reduce((s, x) => s + x.hours, 0);
   const pct = totalH > 0 ? ((g.hours / totalH) * 100).toFixed(2) : "0.00";
-  const clr = state.isCrt ? "#80FFB2" : g.color || "#38BDF8";
+  const clr = g.color || "#7C9CFF";
   const shells = computeShells(g.rank);
   const neutrons = Math.round(g.rank * 1.15);
   const tagsHtml = g.tags.map((t) => `<span class="m-tag">#${esc(t)}</span>`).join("");
