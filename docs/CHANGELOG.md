@@ -107,3 +107,17 @@
 * Перенесён **Что поиграть (Рекомендатор)** (`apps/web/src/views/recommend/index.ts` + `style.css`): 6 режимов рекомендаций (`top`, `gem`, `similar`, `dev`, `sale`, `backlog`), ДНК-профиль вкусов с ручным исключением тегов, 4 источника кандидатов (вишлист, `More Like This`, студии, теги SteamSpy), 100-балльный скоринг, фильтрация по цене/скидке/году, сохранение дизлайков и кэш кандидатов в IndexedDB.
 * Все 8 аналитических модулей подключены в `apps/web/src/main.ts` — миграция фронтенда (Этап 5) полностью завершена.
 * Проверка: `pnpm build` (283 мс, 34 модуля), `pnpm typecheck` (0 ошибок), `pnpm test` (`12/12 passed`).
+* Коммит `21b4bdd` отправлен в GitHub.
+
+---
+
+## Этап 6 — Production Docker, GitHub Actions CI/CD и API лидерборда БД
+* Создан multi-stage `apps/api/Dockerfile` (`node:22-alpine`, `openssl`, `prisma generate`, `pnpm prune --prod`, non-root `USER node`, встроенный `HEALTHCHECK` на `/api/health`) и корневой `.dockerignore`.
+* Настроен GitHub Actions CI (`.github/workflows/ci.yml`): автоматические `prisma generate`, `pnpm typecheck`, `pnpm test` и `pnpm build` на каждый `push` в `main` и `pull_request`.
+* Расширен `apps/api/src/db/profileRepo.ts` и добавлен новый модуль маршрутов `apps/api/src/routes/stats.ts`:
+  * `GET /api/stats/leaderboard?sort=hours|games|value|perfect&limit=1..100` — живой лидерборд проверенных профилей с Zod-валидацией;
+  * `GET /api/stats/summary` — агрегированная статистика по базе PostgreSQL (количество профилей, игр, скинов, средние показатели и рекорды).
+* Добавлены 3 юнит-теста в `apps/api/tests/statsRoute.test.ts` (итого 15 автотестов Vitest).
+* Обновлена документация (`README.md` с инструкцией по сборке Docker и чек-листом деплоя, `docs/CHANGELOG.md`).
+* Удалены устаревшие исходники v1 из корня (`index.html`, `style.css`, `core.js`, `worker.js`, `views/` — сохранены в бэкап-коммите `6d30a37`).
+* Проверка: `pnpm build`, `pnpm typecheck` (0 ошибок), `pnpm test` (`15/15 passed`).

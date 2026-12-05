@@ -10,6 +10,7 @@ import { registerAppsRoutes } from "./routes/apps.js";
 import { registerInventoryRoutes } from "./routes/inventory.js";
 import { registerProfileRoutes } from "./routes/profile.js";
 import { registerRecommendRoutes } from "./routes/recommend.js";
+import { registerStatsRoutes } from "./routes/stats.js";
 
 const env = loadEnv();
 
@@ -58,6 +59,7 @@ export async function buildServer() {
   await registerAppsRoutes(app);
   await registerInventoryRoutes(app);
   await registerRecommendRoutes(app);
+  await registerStatsRoutes(app);
 
   return app;
 }

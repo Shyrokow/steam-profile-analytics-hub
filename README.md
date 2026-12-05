@@ -43,7 +43,7 @@ site/
     └── CHANGELOG.md          # Поэтапный журнал разработки
 ```
 
-*(Исходные файлы v1 — `index.html`, `style.css`, `core.js`, `worker.js`, `views/*.js` — сохранены в корне до завершения Этапа 5 и забэкаплены в GitHub.)*
+*(Исходные файлы v1 — `index.html`, `style.css`, `core.js`, `worker.js`, `views/*.js` — удалены из рабочей ветки после завершения миграции и сохранены в истории GitHub в коммите `6d30a37`.)*
 
 ---
 
@@ -128,6 +128,8 @@ pnpm dev:web
 | `GET /api/morelike?appid=...` | Похожие игры `More Like This` | PostgreSQL 7 дн |
 | `GET /api/taggames?tag=...` | Пул игр по тегу SteamSpy (Топ-120 + 45 жемчужин) | Redis 3 дн |
 | `GET /api/devgames?dev=...` | Каталог базовых игр студии | Redis 7 дн |
+| `GET /api/stats/leaderboard?sort=hours&limit=20` | Живой лидерборд проверенных профилей (`hours`/`games`/`value`/`perfect`) | PostgreSQL |
+| `GET /api/stats/summary` | Сводка базы: всего профилей, игр, скинов, средние и рекорды | PostgreSQL |
 
 ---
 
@@ -140,4 +142,34 @@ pnpm dev:web
 - [x] **Этап 4:** Фоновый Cron обновления цен скинов и курсов валют + автотесты Vitest (12 тестов)
 - [x] **Этап 5А:** Миграция ядра фронтенда (`core.js` → `appStore.ts`, `idbCache.ts`, `hubClient.ts`, `main.css` + `crt.css`) на Vite + TypeScript + IndexedDB
 - [x] **Этап 5Б:** Перенос всех 8 аналитических модулей (`views/*`) в `apps/web/src/views/` (`infographic`, `periodic`, `tierlist`, `quiz`, `calendar`, `global`, `inventory`, `recommend`)
-- [ ] **Этап 6:** Production Dockerfile, GitHub Actions CI/CD, деплой и новые фичи (лидерборд, сравнение профилей)
+- [x] **Этап 6:** Production `Dockerfile`, GitHub Actions CI/CD, API лидерборда/статистики БД и чек-лист деплоя
+
+---
+
+## 7. Production, Docker и CI/CD
+
+### Сборка Production-образа API (`apps/api/Dockerfile`)
+Образ собирается из корня монорепозитория (multi-stage `node:22-alpine`, non-root `node`, встроенный `HEALTHCHECK` на `/api/health`):
+
+```powershell
+docker build -f apps/api/Dockerfile -t steam-hub-api:latest .
+```
+
+### GitHub Actions CI (`.github/workflows/ci.yml`)
+На каждый `push` в `main` и `pull_request` автоматически выполняются:
+1. `pnpm install --frozen-lockfile`
+2. `pnpm --filter @steam-hub/api exec prisma generate`
+3. `pnpm typecheck`
+4. `pnpm test`
+5. `pnpm build`
+
+### Чек-лист деплоя
+* **Бэкенд (`apps/api` — VPS / Railway / Render / Fly.io):**
+  1. Поднять PostgreSQL 16 и Redis 7.
+  2. Задать переменные окружения из `.env.example` (`STEAM_API_KEY`, `DATABASE_URL`, `REDIS_URL`, `CORS_ORIGIN=https://<твой-домен>`, `NODE_ENV=production`).
+  3. Применить миграции: `pnpm --filter @steam-hub/api exec prisma migrate deploy`.
+  4. Запустить контейнер из `apps/api/Dockerfile` (порт `3000`).
+* **Фронтенд (`apps/web` — Cloudflare Pages / Vercel / Netlify):**
+  1. Команда сборки: `pnpm --filter @steam-hub/shared build && pnpm --filter @steam-hub/web build`
+  2. Директория вывода: `apps/web/dist`
+  3. Переменная окружения: `VITE_API_BASE=https://api.<твой-домен>`
