@@ -13,6 +13,7 @@ import {
   type ThemeMode,
 } from "./store/appStore.js";
 import { closeModal, openGameModal } from "./ui/modal.js";
+import { createWelcomePlanet, type WelcomePlanetController } from "./ui/welcomePlanet.js";
 import { esc } from "./utils/format.js";
 import { calendarView } from "./views/calendar/index.js";
 import { globalView } from "./views/global/index.js";
@@ -35,6 +36,7 @@ const views: Partial<Record<TabId, ViewModule>> = {
   recommend: recommendView,
 };
 let mountedTab: TabId | null = null;
+let welcomePlanet: WelcomePlanetController | null = null;
 
 const TAB_LABELS: Record<TabId, string> = {
   infographic: "Инфографика",
@@ -47,16 +49,38 @@ const TAB_LABELS: Record<TabId, string> = {
   recommend: "Умные рекомендации",
 };
 
-function closeNavDropdown(): void {
-  document.getElementById("hubNavDropdown")?.classList.remove("open");
-  document.getElementById("hubNavTrigger")?.setAttribute("aria-expanded", "false");
+const SUN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
+const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+const LINK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`;
+const CHECK_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+function setSidebarOpen(open: boolean): void {
+  document.getElementById("appSidebar")?.classList.toggle("open", open);
+  document.getElementById("sidebarBackdrop")?.classList.toggle("open", open);
+  document.getElementById("btnMobileNav")?.setAttribute("aria-expanded", open ? "true" : "false");
+}
+
+function showWelcomeScreen(): void {
+  document.getElementById("welcomeScreen")?.classList.remove("hidden");
+  document.getElementById("viewRoot")?.classList.add("hidden");
+  const crumb = document.getElementById("topbarBreadcrumb");
+  if (crumb) crumb.textContent = "Главная";
+  welcomePlanet?.start();
+}
+
+function showWorkspaceView(tab: TabId): void {
+  document.getElementById("welcomeScreen")?.classList.add("hidden");
+  document.getElementById("viewRoot")?.classList.remove("hidden");
+  const crumb = document.getElementById("topbarBreadcrumb");
+  if (crumb) crumb.textContent = TAB_LABELS[tab];
+  welcomePlanet?.stop();
 }
 
 function syncHeaderAndBars(state: AppState): void {
   const errEl = document.getElementById("errorBanner");
   if (errEl) {
     if (state.error) {
-      errEl.textContent = `⚠️ ${state.error}`;
+      errEl.textContent = state.error;
       errEl.classList.remove("hidden");
     } else {
       errEl.textContent = "";
@@ -79,18 +103,36 @@ function syncHeaderAndBars(state: AppState): void {
 
   const btn = document.getElementById("btnLoadProfile") as HTMLButtonElement | null;
   if (btn) btn.disabled = state.loading;
+  const heroBtn = document.getElementById("btnHeroLoad") as HTMLButtonElement | null;
+  if (heroBtn) heroBtn.disabled = state.loading;
 
   const titleEl = document.getElementById("hubTitle");
+  const subEl = document.getElementById("hubSubtitle");
   const avEl = document.getElementById("hubAvatar");
   const shareBtn = document.getElementById("btnShareLink");
+  const statsBox = document.getElementById("sidebarProfileStats");
+  const gamesCountEl = document.getElementById("sidebarGamesCount");
+  const hoursCountEl = document.getElementById("sidebarHoursCount");
+
   if (titleEl && avEl && shareBtn) {
     if (!state.steamId) {
       titleEl.textContent = "Steam Analytics";
+      if (subEl) subEl.textContent = "Профиль не выбран";
       avEl.textContent = "S";
       shareBtn.classList.add("hidden");
+      statsBox?.classList.add("hidden");
     } else {
       titleEl.textContent = state.nickname;
+      if (subEl) subEl.textContent = state.steamId;
       shareBtn.classList.remove("hidden");
+
+      if (statsBox && gamesCountEl && hoursCountEl) {
+        const totalHours = Math.round(state.games.reduce((s, g) => s + g.hours, 0));
+        gamesCountEl.textContent = state.games.length.toLocaleString("ru-RU");
+        hoursCountEl.textContent = totalHours.toLocaleString("ru-RU");
+        statsBox.classList.remove("hidden");
+      }
+
       if (state.avatarUrl) {
         const img = new Image();
         img.src = state.avatarUrl;
@@ -123,8 +165,8 @@ function renderPlaceholder(root: HTMLElement, tabId: TabId, state: AppState): vo
 
   root.innerHTML = `
     <div class="placeholder-card">
-      <h2>✅ Профиль «${esc(state.nickname)}» загружен (${state.games.length} игр)</h2>
-      <p>Модуль <b>${esc(TAB_LABELS[tabId])}</b> готов к переносу на Этапе 5Б. Данные уже загружены через пакетный <code>POST /api/apps/batch</code> и кэш IndexedDB:</p>
+      <h2>Профиль «${esc(state.nickname)}» загружен (${state.games.length} игр)</h2>
+      <p>Модуль <b>${esc(TAB_LABELS[tabId])}</b>:</p>
       <div class="preview-games-grid">${top12}</div>
     </div>
   `;
@@ -160,9 +202,6 @@ function mountActiveTab(force = false): void {
   }
 }
 
-const SUN_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`;
-const MOON_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
-
 function applyThemeDom(theme: ThemeMode): void {
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;
@@ -173,16 +212,20 @@ function applyThemeDom(theme: ThemeMode): void {
     btn.setAttribute("aria-label", isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему");
     btn.title = isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему";
   }
+  welcomePlanet?.setTheme(theme);
 }
 
-function syncNavDropdown(tab: TabId): void {
+function syncNavSelection(tab: TabId): void {
   document.querySelectorAll<HTMLElement>(".hub-tab").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === tab);
+    const active = b.dataset.tab === tab;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-current", active ? "page" : "false");
   });
-  const activeItem = document.querySelector<HTMLElement>(`.hub-tab[data-tab="${tab}"]`);
-  const lbl = document.getElementById("hubNavLabel");
-  if (lbl && activeItem?.dataset.label) lbl.textContent = activeItem.dataset.label;
-  closeNavDropdown();
+  if (appState.steamId) {
+    const crumb = document.getElementById("topbarBreadcrumb");
+    if (crumb) crumb.textContent = TAB_LABELS[tab];
+  }
+  setSidebarOpen(false);
 }
 
 subscribeStore((event, state) => {
@@ -191,8 +234,9 @@ subscribeStore((event, state) => {
   if (event.type === "profile_loaded") {
     const input = document.getElementById("steamInput") as HTMLInputElement | null;
     if (input) input.value = state.steamId;
-    document.getElementById("welcomeScreen")?.classList.add("hidden");
-    document.getElementById("viewRoot")?.classList.remove("hidden");
+    const heroInput = document.getElementById("heroSteamInput") as HTMLInputElement | null;
+    if (heroInput) heroInput.value = state.steamId;
+    showWorkspaceView(state.activeTab);
     mountActiveTab(true);
   } else if (event.type === "data_updated") {
     const mod = views[state.activeTab];
@@ -205,8 +249,11 @@ subscribeStore((event, state) => {
     applyThemeDom(event.theme);
     views[state.activeTab]?.onThemeChange?.(event.theme);
   } else if (event.type === "tab_changed") {
-    syncNavDropdown(event.tab);
-    mountActiveTab(false);
+    syncNavSelection(event.tab);
+    if (state.steamId) {
+      showWorkspaceView(event.tab);
+      mountActiveTab(false);
+    }
   }
 });
 
@@ -217,25 +264,39 @@ document.getElementById("profileForm")?.addEventListener("submit", (e) => {
   if (input) void loadProfile(input.value);
 });
 
-document.getElementById("hubNavTrigger")?.addEventListener("click", (e) => {
-  e.stopPropagation();
-  const dd = document.getElementById("hubNavDropdown");
-  const tr = document.getElementById("hubNavTrigger");
-  if (!dd) return;
-  const open = dd.classList.toggle("open");
-  tr?.setAttribute("aria-expanded", open ? "true" : "false");
+document.getElementById("heroProfileForm")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("heroSteamInput") as HTMLInputElement | null;
+  if (input) void loadProfile(input.value);
+});
+
+document.getElementById("hubBrandBtn")?.addEventListener("click", () => {
+  showWelcomeScreen();
+  setSidebarOpen(false);
+});
+
+document.getElementById("btnMobileNav")?.addEventListener("click", () => {
+  const sidebar = document.getElementById("appSidebar");
+  setSidebarOpen(!sidebar?.classList.contains("open"));
+});
+
+document.getElementById("btnCloseSidebar")?.addEventListener("click", () => {
+  setSidebarOpen(false);
+});
+
+document.getElementById("sidebarBackdrop")?.addEventListener("click", () => {
+  setSidebarOpen(false);
 });
 
 document.querySelectorAll<HTMLElement>(".hub-tab").forEach((btn) => {
   btn.addEventListener("click", () => {
     const tab = btn.dataset.tab as TabId | undefined;
-    if (tab) setActiveTab(tab);
+    if (!tab) return;
+    if (appState.steamId) {
+      showWorkspaceView(tab);
+    }
+    setActiveTab(tab);
   });
-});
-
-document.addEventListener("click", (e) => {
-  const dd = document.getElementById("hubNavDropdown");
-  if (dd && !dd.contains(e.target as Node)) closeNavDropdown();
 });
 
 document.getElementById("btnThemeToggle")?.addEventListener("click", () => {
@@ -247,9 +308,9 @@ document.getElementById("btnShareLink")?.addEventListener("click", async () => {
     await navigator.clipboard.writeText(window.location.href);
     const b = document.getElementById("btnShareLink");
     if (b) {
-      b.textContent = "✅";
+      b.innerHTML = CHECK_SVG;
       setTimeout(() => {
-        b.textContent = "🔗";
+        b.innerHTML = LINK_SVG;
       }, 1400);
     }
   } catch {
@@ -264,14 +325,21 @@ document.getElementById("modalBackdrop")?.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeModal();
-    closeNavDropdown();
+    setSidebarOpen(false);
   }
 });
 
 // Bootstrap
 initSavedPreferences();
+
+const planetCanvas = document.getElementById("welcomePlanetCanvas") as HTMLCanvasElement | null;
+if (planetCanvas) {
+  welcomePlanet = createWelcomePlanet(planetCanvas, appState.theme);
+  welcomePlanet.start();
+}
+
 applyThemeDom(appState.theme);
-syncNavDropdown(appState.activeTab);
+syncNavSelection(appState.activeTab);
 void cleanupExpiredIdbCache();
 
 const qa = document.getElementById("quickActions");
@@ -280,15 +348,15 @@ if (qa) {
   if (lastId) {
     const b1 = document.createElement("button");
     b1.type = "button";
-    b1.className = "hub-btn hub-btn-primary";
-    b1.textContent = `⚡ Открыть последний профиль (${lastId})`;
+    b1.className = "hub-btn";
+    b1.textContent = `Последний профиль (${lastId})`;
     b1.addEventListener("click", () => void loadProfile(lastId));
     qa.appendChild(b1);
   }
   const bDemo = document.createElement("button");
   bDemo.type = "button";
   bDemo.className = "hub-btn";
-  bDemo.textContent = "🎮 Загрузить демо-профиль (76561198065100435)";
+  bDemo.textContent = "Демо-профиль (76561198065100435)";
   bDemo.addEventListener("click", () => void loadProfile("76561198065100435"));
   qa.appendChild(bDemo);
 }
